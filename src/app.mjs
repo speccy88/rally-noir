@@ -24,7 +24,7 @@ function drawTracks(){
  const mode=$('mode').value;const root=$('tracks');root.replaceChildren();
  TRACKS.forEach((t,i)=>{
   const locked=mode==='career'&&!unlocked(career,t),b=el('button','track'+(selected.id===t.id?' active':''));b.type='button';b.setAttribute('aria-pressed',String(selected.id===t.id));b.setAttribute('aria-disabled',String(locked));
-  const picture=el('div','picture');picture.style.setProperty('--ground',t.ground);picture.style.backgroundImage='linear-gradient(90deg,transparent 30%,#10182088 100%),url(./assets/track-'+i+'.webp)';
+  const picture=el('div','picture');picture.style.setProperty('--ground',t.ground);picture.style.backgroundImage='linear-gradient(90deg,#101820cc 0%,#10182099 48%,#10182022 100%),url(./assets/track-'+i+'.webp)';
   const cv=document.createElement('canvas');cv.width=240;cv.height=160;preview(cv,t);picture.append(cv,el('span','index',String(i+1).padStart(2,'0')));if(locked)picture.append(el('span','lock','VERROUILLÉ'));
   const info=el('div','track-info');info.append(el('h3','',trackNames[t.id]),el('small','',envNames[t.id]+' · '+surfaceNames[t.surface]));
   const meta=el('div','track-meta');meta.append(el('span','',t.laps+' TOURS'),el('span','',mode==='career'?cash(t.purse):'LIBRE'));info.append(meta);b.append(picture,info);

@@ -1,4 +1,4 @@
-const CACHE='rally-noir-v2';
+const CACHE='rally-noir-v3';
 const FILES=['./','./index.html','./style.css','./manifest.webmanifest','./src/app.mjs','./src/tracks.mjs','./src/sim.mjs','./src/career.mjs','./src/controls.mjs','./src/render.mjs','./assets/icon.svg','./assets/icon-180.png','./assets/icon-192.png','./assets/icon-512.png'/* ART_ASSETS */];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('rally-noir-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
