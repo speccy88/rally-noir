@@ -33,14 +33,17 @@ function drawTracks(){
  if(mode==='career'&&!unlocked(career,selected)){selected=TRACKS.find(t=>unlocked(career,t))??TRACKS[0];drawTracks();return}
 }
 function drawGarage(){
- const root=$('cars');root.replaceChildren();for(const t of CARS){
+ const root=$('cars');root.replaceChildren();
+ const selectedCar=CARS.find(c=>c.id===career.selected)??CARS[0],selectedGarage=career.garage[selectedCar.id];
+ $('garage-name').textContent=selectedCar.name.toUpperCase();$('garage-price').textContent='VALEUR · '+cash(selectedCar.price);$('garage-health').textContent='DÉGÂTS · '+Math.round(selectedGarage.damage)+' %';$('garage-sprite').src='./assets/car-'+CARS.indexOf(selectedCar)+'.webp';$('garage-sprite').alt=selectedCar.name;
+ for(const t of CARS){
   const owned=career.owned.includes(t.id),chosen=career.selected===t.id,card=el('article','car-card'+(chosen?' selected':''));card.append(el('h3','',t.name));
   const image=document.createElement('div');image.className='garage-car';image.style.setProperty('--car',t.color);const sprite=el('img');sprite.src='./assets/car-'+CARS.indexOf(t)+'.webp';sprite.alt=t.name;image.append(sprite);image.innerHTML+='<svg viewBox="0 0 180 85" aria-hidden="true"><path d="M18 56L32 31 65 24 86 9h42l22 21 15 8 4 20-8 9H22Z" fill="var(--car)" stroke="#eee4c7" stroke-width="2"/><path d="M65 25l21-13h38l17 18H64z" fill="#152931"/><circle cx="50" cy="62" r="15" fill="#111921" stroke="#52635e" stroke-width="4"/><circle cx="141" cy="62" r="15" fill="#111921" stroke="#52635e" stroke-width="4"/><path d="M30 47h128" stroke="#ffe3a3" stroke-width="4"/></svg>';card.append(image);
   const spec=el('div','spec');for(const [n,v] of [['Puissance',t.accel/270],['Vitesse',t.top/395],['Adhérence',t.grip/6.65]]){spec.append(el('span','',n));const bar=el('div','bar'),fill=el('i');fill.style.width=(v*100)+'%';bar.append(fill);spec.append(bar)}card.append(spec);
   const btn=el('button',chosen?'secondary':'cta',chosen?'SÉLECTIONNÉ':owned?'CHOISIR':cash(t.price));btn.disabled=chosen||(!owned&&career.cash<t.price);btn.onclick=()=>{if(buyCar(career,t.id)){persist();stats();drawGarage()}};card.append(btn);root.append(card);
  }
  const g=career.garage[career.selected],u=$('upgrades');u.replaceChildren();
- for(const item of UPGRADES){const level=g.upgrades[item.id]??0,cost=upgradeCost(career,item.id),row=el('div','upgrade-row'),left=el('div');left.append(el('b','',upgrades[item.id]+' · '+level+'/3'),el('small','',desc[item.id]));const b=el('button','secondary',cost===null?'MAXIMUM':cash(cost));b.disabled=cost===null||career.cash<cost;b.onclick=()=>{if(buyUpgrade(career,item.id)){persist();stats();drawGarage()}};row.append(left,b);u.append(row)}
+ for(const item of UPGRADES){const level=g.upgrades[item.id]??0,cost=upgradeCost(career,item.id),row=el('div','upgrade-row'),left=el('div');left.append(el('b','',upgrades[item.id]+' · NIV. '+level+'/3'),el('small','',desc[item.id]));const segments=el('div','upgrade-levels');for(let i=0;i<3;i++)segments.append(el('i',i<level?'filled':''));left.append(segments);const b=el('button','secondary',cost===null?'MAXIMUM':cash(cost));b.disabled=cost===null||career.cash<cost;b.onclick=()=>{if(buyUpgrade(career,item.id)){persist();stats();drawGarage()}};row.append(left,b);u.append(row)}
  $('damage').textContent=Math.round(100-g.damage)+' % · '+(g.damage>30?'Dégâts à réparer':'Prêt pour la course');$('repair-btn').textContent='RÉPARER · '+cash(repairCost(career));$('repair-btn').disabled=!g.damage||career.cash<repairCost(career);
 }
 function drawCareer(){
@@ -81,7 +84,7 @@ function showResults(){
  const rows=$('result-rows');rows.replaceChildren();for(const item of race.results){const r=el('div','row'+(item.id===0?' you':''));r.append(el('span','','#'+item.rank+' '+item.name),el('span','',formatTime(item.time)));rows.append(r)}$('result-overlay').hidden=false;
 }
 $('home').onclick=()=>view('menu');$('garage-btn').onclick=()=>view('garage');$('career-btn').onclick=()=>view('career');$('settings-btn').onclick=()=>view('settings');for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>view('menu');$('mode').onchange=drawTracks;
-$('race-btn').onclick=()=>beginRace();$('repair-btn').onclick=()=>{if(repair(career)){persist();stats();drawGarage()}};$('pause-btn').onclick=()=>togglePause();$('resume').onclick=()=>togglePause(false);$('restart').onclick=()=>beginRace(activeSetup);$('quit').onclick=()=>{stopRace();view('menu')};$('result-retry').onclick=()=>beginRace(activeSetup);$('result-next').onclick=()=>{stopRace();view('menu')};
+$('race-btn').onclick=()=>beginRace();$('garage-race-btn').onclick=()=>beginRace();$('repair-btn').onclick=()=>{if(repair(career)){persist();stats();drawGarage()}};$('pause-btn').onclick=()=>togglePause();$('resume').onclick=()=>togglePause(false);$('restart').onclick=()=>beginRace(activeSetup);$('quit').onclick=()=>{stopRace();view('menu')};$('result-retry').onclick=()=>beginRace(activeSetup);$('result-next').onclick=()=>{stopRace();view('menu')};
 for(const [id,key] of [['auto-gas','autoGas'],['touch-toggle','touch'],['fps-toggle','fps']])$(id).onchange=e=>{settings[key]=e.target.checked;try{localStorage.setItem('rally-noir-settings',JSON.stringify(settings))}catch{}applySettings()};
 $('reset-save').onclick=()=>{if(confirm('Réinitialiser les crédits, véhicules et résultats locaux ?')){career=fresh();persist();view('settings');notify('Carrière réinitialisée.')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&race&&!race.ended)togglePause(true)});window.addEventListener('resize',()=>renderer?.resize());

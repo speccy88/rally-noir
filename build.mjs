@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';
 const root=path.dirname(fileURLToPath(import.meta.url)),out=path.join(root,'dist');
-const required=['index.html','style.css','manifest.webmanifest','sw.js','src/app.mjs','src/tracks.mjs','src/sim.mjs','src/career.mjs','src/controls.mjs','src/render.mjs','assets/icon.svg','assets/icon-192.png','assets/icon-512.png'];
+const required=['index.html','style.css','manifest.webmanifest','sw.js','src/app.mjs','src/tracks.mjs','src/sim.mjs','src/career.mjs','src/controls.mjs','src/render.mjs','assets/icon.svg','assets/icon-180.png','assets/icon-192.png','assets/icon-512.png'];
 const optional=['assets/hero.webp','assets/cars.png','assets/terrain.png','assets/track-thumbnails.webp','assets/track-thumbnails.png',...Array.from({length:6},(_,i)=>'assets/car-'+i+'.webp'),...Array.from({length:6},(_,i)=>'assets/track-'+i+'.webp'),...['boulder','rocks','scrub','pine','cargo','tires','snowpine','coastal'].map(n=>'assets/prop-'+n+'.webp'),...['canyon','asphalt','forest','sand','concrete','snow'].map(n=>'assets/terrain-'+n+'.webp')];
 await fs.mkdir(out,{recursive:true});
 const list=[...required];
