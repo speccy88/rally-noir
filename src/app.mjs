@@ -31,7 +31,7 @@ function drawTracks(){
   const meta=el('div','track-meta');meta.append(el('span','',t.laps+' TOURS'),el('span','',mode==='career'?'LIGUE':'LIBRE'));info.append(meta);b.append(picture,info);
   b.onclick=()=>{selected=t;drawTracks();if(mode==='career'){notify('Choisis ensuite le niveau de course dans les inscriptions de ligue.')}};root.append(b);
  });
- 
+
 }
 function drawGarage(){
  const root=$('cars');root.replaceChildren();
