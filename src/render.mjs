@@ -15,7 +15,16 @@ export async function preloadArt(){
 }
 const groundTex={cinder:'canyon',harbor:'concrete',pine:'forest',salt:'sand',night:'concrete',ice:'snow'};
 const roadTex={cinder:'sand',harbor:'asphalt',pine:'sand',salt:'sand',night:'asphalt',ice:'snow'};
-function texture(c,img,scale=.65){if(!img)return null;const pattern=c.createPattern(img,'repeat');if(pattern?.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix().scale(scale));return pattern;}
+const tileCache=new WeakMap();
+// Mirror every edge into a continuous 2x2 tile. The repeated boundaries have
+// the same matching source pixels even when the original art is non-seamless.
+function mirroredTile(img){
+ let tile=tileCache.get(img);if(tile)return tile;
+ tile=document.createElement('canvas');tile.width=img.width*2;tile.height=img.height*2;const t=tile.getContext('2d');
+ for(let y=0;y<2;y++)for(let x=0;x<2;x++){t.save();t.translate((x?2:0)*img.width,(y?2:0)*img.height);t.scale(x?-1:1,y?-1:1);t.drawImage(img,0,0);t.restore()}
+ tileCache.set(img,tile);return tile;
+}
+function texture(c,img,scale=.65){if(!img)return null;const pattern=c.createPattern(mirroredTile(img),'repeat');if(pattern?.setTransform&&typeof DOMMatrix!=='undefined')pattern.setTransform(new DOMMatrix().scale(scale));return pattern;}
 const rng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
 const path=(c,track)=>{c.beginPath();track.pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()};
 function rounded(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
@@ -90,8 +99,17 @@ export class Renderer{
   const z=overview?Math.min(w/1800,h/1000)*.96:Math.min(w/(w<h?460:650),h/(w<h?710:410))*(1.1-Math.min(.18,speedKph(p)/1600));
   const tx=overview?900:p.x+Math.cos(p.angle)*115,ty=overview?500:p.y+Math.sin(p.angle)*115;
   if(!this.camera)this.camera={x:tx,y:ty,z};else{this.camera.x+=(tx-this.camera.x)*.12;this.camera.y+=(ty-this.camera.y)*.12;this.camera.z+=(z-this.camera.z)*.08}
+  const k=this.camera.z,halfW=w/(2*k),halfH=h/(2*k);
+  // Clamp actual smoothed camera to the world bounds; extreme aspect ratios
+  // or overview may still reveal margins, so draw the continuous terrain
+  // tile across the entire visible world before the authored background.
+  const clampAxis=(value,half,size)=>half*2>=size?size/2:Math.min(size-half,Math.max(half,value));
+  this.camera.x=clampAxis(this.camera.x,halfW,race.track.worldWidth);
+  this.camera.y=clampAxis(this.camera.y,halfH,race.track.worldHeight);
   c.setTransform(1,0,0,1,0,0);c.fillStyle=race.track.ground;c.fillRect(0,0,w,h);
-  const k=this.camera.z;c.setTransform(k,0,0,k,w/2-this.camera.x*k,h/2-this.camera.y*k);
+  c.setTransform(k,0,0,k,w/2-this.camera.x*k,h/2-this.camera.y*k);
+  const margin=texture(c,art.terrain[groundTex[race.track.id]],.75);
+  if(margin){c.fillStyle=margin;c.fillRect(this.camera.x-halfW-2,this.camera.y-halfH-2,2*halfW+4,2*halfH+4)}
   c.drawImage(this.terrain,0,0);
   for(const car of race.cars){const old=this.lastMarks.get(car.id),speed=Math.hypot(car.vx,car.vy);if(old&&speed>100&&(Math.abs(car.steerVisual)>.63||car.off)&&Math.hypot(old.x-car.x,old.y-car.y)>8){this.trails.push({a:old,b:{x:car.x,y:car.y},t:race.elapsed});if(this.trails.length>900)this.trails.shift();this.lastMarks.set(car.id,{x:car.x,y:car.y})}else if(!old||Math.hypot(old.x-car.x,old.y-car.y)>8)this.lastMarks.set(car.id,{x:car.x,y:car.y})}
   for(const m of this.trails){c.strokeStyle='rgba(28,31,26,'+Math.max(.05,.25-(race.elapsed-m.t)*.012)+')';c.lineWidth=3;c.beginPath();c.moveTo(m.a.x,m.a.y);c.lineTo(m.b.x,m.b.y);c.stroke()}
