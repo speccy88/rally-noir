@@ -1,37 +1,246 @@
-:root{--ink:#101820;--panel:#1a2429;--paper:#fff3d7;--amber:#ffba26;--red:#d84532;--teal:#63c9ba;--line:#3a4545;--muted:#a8b2ac;font-family:Arial,Helvetica,sans-serif;color:var(--paper);background:var(--ink);font-synthesis:none;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#101820}button,select,input{font:inherit}button{cursor:pointer;color:inherit;border:0;border-radius:4px}button:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}button[hidden],[hidden]{display:none!important}.topbar{height:66px;display:flex;justify-content:space-between;align-items:center;padding:8px clamp(14px,4vw,54px);background:#101820;border-bottom:1px solid #384142;position:relative;z-index:2}.brand{display:flex;align-items:center;gap:11px;background:none;font-weight:900;font-style:italic;font-size:18px;letter-spacing:-.7px;white-space:nowrap}.brandmark{background:var(--amber);color:var(--ink);transform:skew(-8deg);font-style:normal;font-weight:1000;padding:6px;border-radius:2px;display:inline-flex;align-items:center}.brandmark span{font-size:10px;margin-left:3px}.statusbar{display:flex;align-items:center;gap:20px}.stat{display:grid;gap:2px;text-align:right}.stat small,.eyebrow,.section-head small,.hero-caption small,.race-lab,.overlay small{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted)}.stat b{font-size:14px}.cash b{color:var(--amber);font-variant-numeric:tabular-nums}.icon-btn{background:#263338;border:1px solid var(--line);width:42px;height:42px;font-size:22px}.menu{max-width:1600px;margin:auto}.hero{min-height:350px;height:clamp(360px,57vw,590px);position:relative;isolation:isolate;overflow:hidden;border-bottom:3px solid var(--red);background:#a54538}.hero-art{position:absolute;inset:0;background-image:linear-gradient(110deg,#522a23,#c96337 70%);background-size:cover;background-position:center right;z-index:-2}.hero-art.has-art{background-image:url('./assets/hero.webp')}.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,24,32,.91),rgba(16,24,32,.68) 30%,rgba(16,24,32,.08) 71%);z-index:-1}.hero-copy{padding:clamp(24px,5vw,70px);max-width:700px;position:relative;z-index:1}.eyebrow{color:#f2c893;display:flex;gap:8px;align-items:center}.eyebrow i{width:19px;height:3px;background:var(--amber)}h1,h2,h3{margin:0;font-family:Impact,'Arial Black',Arial,sans-serif;font-stretch:condensed;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:.94}h1{font-size:clamp(65px,11vw,155px);color:var(--paper);line-height:.79;transform:skew(-5deg);text-shadow:3px 5px 0 #131c21;margin:20px 0 18px}h1 em{font-style:inherit;color:var(--amber)}.speed-stripes{display:block;width:40%;height:10px;transform:skew(-12deg);background:linear-gradient(90deg,var(--red) 0 32%,#f17237 32% 64%,var(--amber) 64%);margin-top:13px}.hero-copy p{font-weight:700;color:#f5e7ce;font-size:clamp(14px,2vw,19px)}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}.cta,.secondary{padding:13px 20px;min-height:46px;font-weight:900;font-style:italic;letter-spacing:.4px}.cta{background:var(--amber);color:#12191c;box-shadow:0 4px 0 #a2680e;min-width:130px}.cta span{margin-left:19px;font-size:13px}.cta:active{transform:translateY(2px);box-shadow:0 2px 0 #a2680e}.secondary{border:1px solid #6a6d60;background:#1d282dcf;color:var(--paper)}.secondary:hover{background:#3b4849}.hero-caption{position:absolute;right:24px;bottom:22px;display:grid;gap:4px;text-align:right;font-style:italic;text-shadow:2px 2px #101820}.hero-caption b{font-size:34px}.hero-caption small{color:#fff3d7}.circuit-section,.panel-page{padding:28px clamp(14px,4vw,54px)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.section-head small{color:var(--amber)}.section-head h2{font-size:clamp(27px,4vw,44px);margin:5px 0 0}.mode-select{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mode-select label{font-size:10px;font-weight:800;letter-spacing:.8px;color:var(--muted);display:flex;flex-direction:column;gap:4px}.mode-select select{height:35px;color:var(--paper);background:#263238;border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px}.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.track{background:#1b272b;overflow:hidden;text-align:left;border:2px solid transparent;position:relative;padding:0;min-width:0}.track.active{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}.track .picture{height:clamp(80px,9.5vw,150px);position:relative;background:var(--ground);overflow:hidden}.track .picture canvas{position:absolute;inset:0;width:100%;height:100%}.track .picture .index{position:absolute;top:8px;left:8px;background:#172027cc;border-radius:2px;padding:4px 7px;font-size:11px;font-weight:900;color:var(--amber)}.track .lock{position:absolute;right:8px;top:8px;background:#101820d9;padding:4px 7px;letter-spacing:1px;font-size:10px;font-weight:800}.track .track-info{padding:10px 12px;display:grid;gap:4px}.track h3{font-family:Arial,sans-serif;font-size:16px;font-style:italic;letter-spacing:-.02em}.track small{color:var(--muted);font-size:11px}.track-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--amber);font-weight:700}.track[aria-disabled=true]{opacity:.62}.menu-footer{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;color:var(--muted);padding:12px 16px 28px;font-size:12px}.text-btn{background:none;color:var(--amber);text-decoration:underline;padding:4px}.panel-page{max-width:1300px;margin:auto}.cars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.car-card{background:var(--panel);border:2px solid var(--line);padding:14px;border-radius:5px;display:grid;gap:10px}.car-card.selected{border-color:var(--amber)}.car-card h3{font-size:24px}.car-card svg{width:100%;height:85px}.car-card .spec{display:grid;gap:6px;font-size:12px;color:var(--muted)}.car-card button{font-size:12px;min-width:0}.garage-bottom{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:16px}.upgrade-card{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:20px}.upgrade-card h3{font-size:24px;margin-bottom:16px}.upgrade-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.upgrade-row div{display:grid;gap:4px}.upgrade-row small{font-size:12px;color:var(--muted)}.upgrade-row button{font-size:12px;white-space:nowrap}.bar{height:6px;border-radius:3px;background:#34413f;overflow:hidden}.bar i{display:block;background:var(--teal);height:100%}.career-stats{display:flex;gap:12px;margin-bottom:18px}.career-stats article{flex:1;background:var(--panel);padding:15px;border:1px solid var(--line);display:grid;gap:7px}.career-stats strong{color:var(--amber);font-size:30px}.career-table>div{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;padding:14px;border-bottom:1px solid var(--line);background:var(--panel)}.toggle{display:block;padding:12px 0}.toggle input{accent-color:var(--amber)}.danger{color:#ff8c84}
-#game{position:fixed;inset:0;background:#101820;z-index:10;touch-action:none;overflow:hidden}#race-canvas{width:100%;height:100%;display:block;touch-action:none}.race-ui{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.race-left,.race-center,.race-right{background:#141f24e6;border:1px solid #53615c;padding:10px 12px;border-radius:5px;display:flex;align-items:center;gap:7px}.race-left{flex-direction:column;align-items:flex-start;min-width:90px}.race-left strong{font-size:36px;line-height:1;color:var(--amber);font-style:italic}.race-left strong span{font-size:16px;color:#d1d8ca}.race-lab b{color:var(--paper)}.race-center{flex-direction:column;font-weight:900;letter-spacing:1px;text-shadow:1px 2px #101820}.race-center>#timer{font-variant-numeric:tabular-nums;font-size:22px;color:var(--amber)}#fps{font-size:10px;color:var(--teal)}.race-right{padding:5px;pointer-events:auto}#minimap{width:110px;height:65px}.race-right .icon-btn{height:39px;width:39px}.race-bottom{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;pointer-events:none}.gauges{background:#141f24e6;border:1px solid #53615c;border-radius:6px;padding:8px 13px;display:flex;gap:12px;align-items:center}.speed{display:grid;justify-items:center;min-width:69px}.speed strong{font-style:italic;font-size:39px;line-height:1;color:var(--paper);font-variant-numeric:tabular-nums}.speed small,.gaugegroup span{font-size:10px;font-weight:900;color:var(--muted)}.gaugegroup{display:grid;gap:4px;width:100px}.meter{height:7px;background:#485453;overflow:hidden;border-radius:2px}.meter i{display:block;width:100%;height:100%;background:var(--amber)}.meter.damage i{background:var(--teal)}#offroad{color:#ffba26;font-weight:900;font-size:11px;letter-spacing:1px;background:#172027;padding:5px 8px}.countdown{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);font-family:Impact,'Arial Black',sans-serif;font-size:clamp(70px,20vw,150px);font-style:italic;text-shadow:4px 4px #101820;color:var(--amber);pointer-events:none}.touch-controls{position:absolute;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:end;pointer-events:none}.steering,.pedals{display:flex;gap:10px;align-items:end}.touch-controls button{width:clamp(56px,10vw,92px);height:clamp(56px,9vw,86px);background:#152529d9;border:2px solid #b2bfad88;color:var(--paper);font-size:clamp(14px,2vw,22px);font-weight:900;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}.touch-controls .gas{background:#c68b14ca;color:#12191c;border-color:#ffcf78}.touch-controls .boost-btn{font-size:11px;height:47px;width:54px;color:var(--amber)}.touch-controls .pressed{background:var(--amber);color:var(--ink);transform:scale(.95)}.overlay{position:absolute;inset:0;background:#0c151cba;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:20;padding:15px;overflow:auto}.overlay article{background:#18252a;border:2px solid var(--amber);border-radius:6px;padding:20px;display:grid;gap:12px;min-width:min(300px,95vw);max-width:500px;width:100%;text-align:center}.overlay h2{font-size:50px;color:var(--amber)}.overlay .secondary,.overlay .cta{width:100%}.results .row{display:flex;justify-content:space-between;padding:7px;border-top:1px solid var(--line);font-size:13px}.results .row.you{color:var(--amber);font-weight:900}#result-summary{color:var(--teal);font-weight:800}.results .row span{min-width:65px;text-align:left}.results .row span:last-child{text-align:right}.overlay .results{gap:7px}.overlay .results h2{font-size:40px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c282d;border:1px solid var(--amber);padding:12px 18px;z-index:30;border-radius:4px}
-@media(max-width:760px){.statusbar{gap:10px}.topbar{height:56px}.brand{font-size:14px;gap:5px}.stat:first-child{display:none}.hero{height:420px;min-height:0}.hero-copy{padding:30px 19px}.hero-shade{background:linear-gradient(90deg,#101820df,#10182065 58%,#10182010)}.hero-caption{right:12px;bottom:10px}.hero-caption b{font-size:24px}.tracks{grid-template-columns:repeat(2,minmax(0,1fr))}.track .picture{height:110px}.track h3{font-size:15px}.section-head{align-items:flex-start;flex-wrap:wrap}.mode-select{width:100%}.cars{grid-template-columns:repeat(2,1fr)}.garage-bottom{grid-template-columns:1fr}.hero-actions .cta,.hero-actions .secondary{padding:11px 13px;min-height:44px}.hero-actions{gap:7px}.race-center{font-size:11px;padding:8px}.race-left{min-width:67px;padding:8px}.race-left strong{font-size:28px}#minimap{width:65px;height:42px}.race-bottom{bottom:110px}.gauges{padding:6px 9px}.speed strong{font-size:30px}}
-@media(orientation:landscape) and (max-height:600px){.hero{height:300px;min-height:300px}.hero-copy{padding:22px 25px}.hero h1{font-size:92px}.hero-actions{margin-top:16px}.race-bottom{bottom:8px}.touch-controls button{height:62px;width:70px}.race-ui{top:5px}.race-left{padding:6px}.race-left strong{font-size:29px}.race-center{padding:6px}.overlay article{padding:10px 16px;gap:7px}.overlay h2{font-size:32px}.overlay .cta,.overlay .secondary{min-height:36px;padding:8px}}
+@font-face{font-family:Rally;src:url('./assets/rally.woff') format('woff');font-display:swap}
+:root{
+ --ink:#0d0c11;--paper:#fcf0d8;--amber:#ffcb69;--teal:#7de0d4;--line:#73665d;--muted:#c0bbb7;
+ --frame:inset 1px 1px #e1d1b2,inset -1px -1px #342624,inset 2px 2px #574b43,inset -2px -2px #83776d,0 2px 0 #050307;
+ --grid:linear-gradient(#629ac71f 1px,transparent 1px) 0 0/13px 13px,linear-gradient(90deg,#629ac71f 1px,transparent 1px) 0 0/13px 13px,radial-gradient(ellipse at bottom,#15344e,#071321 80%);
+ --plate:linear-gradient(#88847c,#49434a 12%,#353239 48%,#232124 51%,#383334 94%,#111010);
+ --rust:linear-gradient(#ffc65d,#c36525 10%,#a83e10 47%,#722811 50%,#9a411a 92%,#4d1b11);
+ --pixel:Rally,'Courier New',monospace;
+ font:15px/1.35 'Trebuchet MS',Arial,sans-serif;color:var(--paper);background:#0b0608;color-scheme:dark
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:repeating-linear-gradient(0deg,#05010224 0 1px,transparent 1px 4px),radial-gradient(ellipse at 55% 50%,#6c2420 0,#3e1113 50%,#0c080b 92%) fixed}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,input[type=checkbox],input[type=color]{cursor:pointer;touch-action:manipulation}
+button,select{border:1px solid #0b0708;background:var(--plate);text-shadow:1px 2px #100705;box-shadow:var(--frame);font-weight:bold}
+button:disabled{cursor:not-allowed;color:#b5aaa4;background:linear-gradient(#393536,#221f24);box-shadow:inset 1px 1px #605957,inset -1px -1px #0b0b0f}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px;z-index:1}
+@media (hover:hover){button:enabled:hover,select:hover{filter:brightness(1.23);color:#fff3b6}}
+button:active:enabled{transform:translateY(1px);box-shadow:inset 1px 2px 4px #0009}
+[hidden]{display:none!important}
+.cta,.secondary,.text-btn{min-height:42px;padding:7px 15px;font:14px/1.25 var(--pixel);text-transform:uppercase;letter-spacing:.045em}
+.cta{background:var(--rust);color:#fff5d9}
+.striped{background:var(--grid)}
+.frame,.league-board,.upgrade-card,.car-card,.career-stats article,.league-table,.career-table,.track,.market-item{
+ border:2px solid #0e090b;box-shadow:var(--frame);min-width:0
+}
+.frame:not(.striped),.league-board,.upgrade-card,.car-card,.career-stats article,.league-table,.career-table,.track{background:linear-gradient(135deg,#1a1519,#0c0c13 65%,#201619)}
+.strip,.career-subtitle,.upgrade-card>h3,.car-card h3,.league-head{
+ display:block;margin:0;background:var(--plate);padding:7px;text-align:center;text-shadow:2px 2px #100c0c;box-shadow:var(--frame);
+ font:15px/1.1 var(--pixel);letter-spacing:.08em;text-transform:uppercase
+}
+.topbar{
+ display:grid;grid-template-columns:1fr min(56%,650px) 1fr;align-items:center;justify-items:center;
+ min-height:64px;padding:calc(env(safe-area-inset-top) + 5px) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
+ background:repeating-linear-gradient(transparent 0 3px,#0703015c 3px 5px),radial-gradient(ellipse 45% 53% at center,#c86622,#7c3314 46%,#100a0a 97%),#090509;
+ border-block:3px solid #ae7544;box-shadow:inset 0 1px #ffe7a6,inset 0 -2px #ffe7a6,0 4px #100706
+}
+#home{padding:0;width:100%;box-shadow:none;background:none;border:0}#home img{display:block;width:100%;max-height:10vh}
+.statusbar{display:flex;gap:18px;align-items:center}
+.stat{font:clamp(15px,1.7vw,22px) var(--pixel);text-align:center;color:var(--amber)}
+.stat small,.logbook small{font:11px var(--pixel);display:block;letter-spacing:.08em;color:#d8c6b3;margin-bottom:5px}
+#settings-btn{width:42px;height:40px;padding:7px;display:grid;align-content:space-evenly}
+#settings-btn i{border-top:2px solid #dac7ac;box-shadow:0 1px #000;position:relative}
+#settings-btn i:before{content:'';position:absolute;top:-5px;left:4px;width:4px;height:8px;background:#ffb452;border:1px solid #160e0b}
+#settings-btn i:nth-child(2):before{left:auto;right:4px}
+.menu,.panel-page{width:100%;max-width:1100px;margin:0 auto;padding:clamp(12px,2.2vh,24px) max(12px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.start{position:relative;isolation:isolate;padding:clamp(18px,4.2vh,52px) 4% 16px;display:grid;align-content:space-between;gap:24px;min-height:clamp(400px,61vh,605px)}
+.hero-art{position:absolute;inset:3px;z-index:-1;background:linear-gradient(0deg,#080a0fe0,transparent 26%),repeating-linear-gradient(#0000 0 3px,#1b060922 3px 4px),url('./assets/hero.webp') right center/cover}
+.main-list{display:grid;gap:6px;width:clamp(314px,39%,428px);padding:7px;background:#0a080bd6;box-shadow:var(--frame)}
+.main-list h1{background:none;box-shadow:none;color:#efdfa9;letter-spacing:.24em;padding:9px 2px 13px}
+.main-list button{min-height:clamp(46px,6.7vh,64px);font-size:clamp(17px,1.64vw,21px);text-align:left;padding-left:12%;position:relative}
+.main-list button:before{position:absolute;top:50%;left:4.3%;transform:translateY(-50%);content:'';border-left:9px solid #aa9b8b;border-block:6px solid transparent;filter:drop-shadow(2px 2px #0009)}
+.main-list button:is(.cta,:focus-visible,:hover):before{border-left-color:#ffe47f}
+.mode-select{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fff6e4;text-shadow:2px 2px #000}
+.mode-select label{display:flex;align-items:center;gap:10px;font:13px var(--pixel);letter-spacing:.07em}
+.mode-select select{min-height:41px;padding:5px 18px;font:14px var(--pixel);text-transform:uppercase;background-color:#191820}
+.mode-select option{font:16px Arial;background:#251f20}
+.logbook{display:flex;align-items:center;gap:2.6%;margin-top:12px;padding:8px 2%;font:13px var(--pixel)}
+.logbook .photo{width:clamp(64px,7vw,90px)}.photo,.rival-portrait{object-fit:cover;aspect-ratio:1;border:2px inset #93846e;image-rendering:pixelated}
+.logbook b{display:block;margin-bottom:5px;color:#ffcb69;font:clamp(14px,1.6vw,18px) var(--pixel)}
+.logbook span{font-size:12px;color:#d0ced3}
+#menu-car{max-width:20%;height:auto;border:2px inset #796b63}
+.menu-kit{margin-left:auto}#kit-slots{display:flex;gap:4px}
+#kit-slots button{width:clamp(40px,4.4vw,55px);height:46px;color:#b3b9c0;font-size:23px;padding:1px}
+#kit-slots .object{width:100%}
+footer{display:flex;align-items:center;justify-content:center;gap:8px 20px;color:#c8af9a;font:11px var(--pixel);margin-top:10px;flex-wrap:wrap}
+footer .text-btn{font-size:12px;padding:3px 8px;min-height:33px}
+#offline-status{font:12px Arial}
+.section-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}.section-head>:first-child{margin-right:auto}
+.section-head small{font:12px var(--pixel);letter-spacing:.17em;color:#dcc6a5}
+h2{font:clamp(21px,2.6vw,33px)/1.28 var(--pixel);text-shadow:2px 3px #140509;color:#ffdea2;letter-spacing:.075em}
+.circuit-section h2{font-size:18px;margin:18px 0 8px}
+.tracks{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}
+.track{text-align:left;padding:3px;position:relative}.track.active{border-color:#ffd478}
+.picture{background-size:cover;background-position:center;position:relative}.picture canvas{display:block;width:55%;max-height:100px;object-fit:contain}
+.index{position:absolute;top:8px;right:8px;color:var(--amber);font:20px var(--pixel)}
+.track-info{padding:7px}.track-info h3{font:14px var(--pixel);text-transform:uppercase}
+.track-meta{display:flex;justify-content:space-between;color:var(--amber);font:11px var(--pixel)}
+/* Atelier */
+.garage-layout,.staging-layout{display:grid;grid-template-columns:1fr 1.12fr;gap:12px}
+#garage-stage{display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;text-align:center}
+#garage-stage h3{width:100%}#garage-sprite{display:block;align-self:center;width:min(100%,43vh,400px);image-rendering:pixelated}
+.paint,.paint label,#swatches,.stage-tags,.repair-card{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.paint label,.stage-tags{font:12px var(--pixel)}.stage-tags{padding:8px;color:#f5ddbb}
+#swatches{gap:4px}#swatches button{width:clamp(24px,2.4vw,34px);height:32px;background:linear-gradient(#fff5,transparent 40%,#0003 80%),var(--paint);border:2px outset #7c736d;box-shadow:none}
+#garage-paint{width:36px;height:32px;padding:0}
+.repair-card{margin:10px 0;padding:10px;justify-content:space-between}
+#damage{font-weight:bold;margin-right:auto}
+#upgrades{display:grid;padding:4px 10px;height:calc(100% - 32px);grid-template-rows:repeat(4,1fr)}
+.upgrade-row{display:grid;grid-template-columns:17% 1fr auto;gap:10px;align-items:center;padding:6px 0;min-height:70px}
+.upgrade-row+.upgrade-row{border-top:1px solid #50454a}
+.upgrade-row b{font:13px var(--pixel);text-transform:uppercase}.upgrade-row small,.board-driver small,.guide small,.contract small{display:block;color:#dacbc1}
+.object,.model{image-rendering:pixelated;max-width:100%;display:block}
+.upgrade-levels{display:flex;gap:3px;margin-top:6px}
+.upgrade-levels i{width:23px;height:8px;background:#302e34;border:1px inset #695957}
+.upgrade-levels .filled{background:linear-gradient(#a1ef96,#279251)}
+.cars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.car-card{padding:2px;display:flex;flex-direction:column}
+.car-card.selected{border-color:var(--amber)}
+.car-card h3{font-size:13px;letter-spacing:0;padding:6px 0}
+.spec{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 5px;padding:5px;font-size:11px}
+.bar{background:#3a2f32;height:5px}.bar i{display:block;height:100%;background:#ed9847}.spec .bar:nth-child(4) i{background:#5cd5dd}.spec .bar:nth-child(6) i{background:#9ed86b}
+.car-card button{width:100%;min-height:36px;font-size:12px;padding-inline:2px}
+.car-card .sell-btn{font-size:10px}
+.selected button:disabled{color:var(--amber)}
+/* Boutique */
+.counter{display:grid;grid-template-columns:15% 1fr 20%;gap:12px;text-align:center}
+.counter .striped{display:flex;flex-direction:column;justify-content:space-between}
+.counter .photo{width:100%;display:block}
+#market-car{width:100%;align-self:center;image-rendering:pixelated}
+#market-car-name{font:13px var(--pixel);padding:6px;text-transform:uppercase;background:#0c0a0d99}
+.info{display:grid;align-content:center;justify-items:start;gap:12px;text-align:left;padding:12px 5%}
+.info h3{font:clamp(16px,1.9vw,22px) var(--pixel);color:var(--amber)}
+.info p{min-height:2.65em;font-size:17px}
+.info .cta{padding-inline:9px}
+.market-items{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:12px 0}
+.market-item{padding:2px;display:grid;grid-template-rows:auto 1fr auto;align-items:center;position:relative}
+.market-item:is([aria-pressed=true],:focus-visible){border-color:#ffd373;box-shadow:0 0 0 2px #994623,var(--frame)}
+.market-item[aria-pressed=true] .strip,.selected h3{background:var(--rust)}
+.market-item .object{height:clamp(66px,10vh,112px);width:auto;margin:auto;object-fit:contain;max-width:100%}
+.market-item b{padding:5px 0;font:14px var(--pixel);background:linear-gradient(#4d4037,#201c1c);border-top:1px solid #957e69}
+.installed b{color:#a5f48a}.proceed b{color:var(--amber)}
+.chequered{display:block;width:47%;height:60%;margin:auto;transform:skew(-14deg) rotate(8deg);border-left:4px outset #dad7cc;box-shadow:2px 4px #0008;background:repeating-conic-gradient(#faf5e7 0 25%,#101115 0 50%) 50%/22px 22px}
+.stock,.league-options{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:9px 15px;margin-top:8px}.stock p{max-width:74%}
+.stock button,.stock label{flex-shrink:0}.toggle,.contract{display:flex;gap:9px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin:0;flex-shrink:0;accent-color:#f6ad4c}
+/* Inscriptions et classement */
+.league-options{margin:5px 0;padding:5px 0}.league-options label{margin-right:auto}
+.career-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#league-summary{grid-template-columns:repeat(3,1fr)}
+.career-stats article{padding:10px;display:flex;align-items:center;justify-content:center;gap:15px;font:15px var(--pixel)}
+.career-stats strong{font:20px var(--pixel);color:var(--amber)}
+.league-boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.league-board{display:flex;flex-direction:column;padding:3px}
+.champion-board,.tier-final{grid-column:1/-1;padding:12px}
+.tier-final{display:grid;grid-template-columns:1.1fr 1fr auto;gap:8px}
+.board-hero{background-size:cover;background-position:center;position:relative;padding:12px;text-shadow:2px 2px 1px #050508;text-transform:uppercase}
+.board-hero h3{font:25px var(--pixel);color:#ffc68a;letter-spacing:.05em;margin:4px 0}
+.tier-silver h3{color:#e6efff}.tier-gold h3{color:#ffe65c}
+.board-hero small,.board-hero>b{font:13px var(--pixel)}
+.board-detail{margin-top:9px;font:12px/1.5 var(--pixel);display:grid;width:65%}
+.track-plan{position:absolute;width:40%;bottom:12px;right:5px;filter:drop-shadow(1px 2px 1px #000)}
+.board-drivers{background:var(--grid)}
+.board-driver{display:grid;grid-template-columns:auto 1fr 28%;gap:10px;align-items:center;padding:4px 6px;border-bottom:1px solid #586069}
+.rival-portrait{width:clamp(40px,5vh,58px);display:block}
+.board-driver b,.league-who b{font:15px var(--pixel)}
+.board-driver small{font-size:12px}.board-you,.league-you,.own{color:var(--amber);background-color:#73261588}
+.contract{padding:9px;align-items:start;font-size:14px;margin-bottom:auto}
+.contract b{color:var(--amber)}.contract small{font-size:13px}.locked .board-hero{filter:saturate(.45)}
+.league-board button{min-height:48px}
+.upgrade-card{padding:12px}.upgrade-card h3{margin-bottom:8px}
+#stage-map{width:100%;background:var(--grid);border:2px inset #766c64}
+#stage-track-info,.stage-contract{padding:12px 0;color:#e8d7bc}
+#stage-start{width:100%}.career-subtitle,.league-table,.career-table{margin-top:12px}
+.league-row,.career-table>div{display:grid;grid-template-columns:2.3fr 1fr 1fr 1fr;align-items:center;border-bottom:1px solid #645153;padding:4px 11px;text-align:right}
+.league-row:first-child{font-size:13px;letter-spacing:0;padding-block:10px}
+.league-row>:first-child,.career-table>div>:first-child{text-align:left}
+.league-who{display:flex;align-items:center;gap:12px}.league-who>b:first-child{width:42px}
+.league-row:nth-child(even):not(.league-you),.career-table>div:nth-child(even){background:#76605922}
+.career-table>div{grid-template-columns:1.6fr 1fr 1fr;padding-block:11px}.career-table p{padding:13px}
+#settings .upgrade-card{padding:18px}#settings p{margin:12px 0}#settings .toggle{padding:9px 2px}
+.danger{margin-top:12px;color:#ffaf9b}
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0;text-align:left}
+.guide>div{display:flex;align-items:center;gap:4px;padding:6px;background:var(--grid)}
+.guide .object{width:26%}.guide b{color:var(--amber)}.guide small{font-size:12px}
+@media(max-width:900px){
+ .garage-layout{grid-template-columns:1fr 1.13fr}
+ .main-list button{font-size:16px}
+ .topbar{grid-template-columns:1fr 53% 1fr}
+ .statusbar{gap:7px}
+ .strip,.market-item b{font-size:13px}
+ .upgrade-row{gap:4px}.upgrade-row small{font-size:12px}.upgrade-row b{font-size:11px}.upgrade-row .secondary{padding:4px 8px}
+ .repair-card{gap:5px}.repair-card button{font-size:12px}
+ .spec{font-size:10px}.car-card h3{font-size:11px}
+ .board-driver{gap:5px}.board-driver b{font-size:13px}.board-driver small{font-size:11px}.track-plan{width:34%}
+ .stock p{max-width:64%}.logbook{gap:1.6%}.menu-kit small{font-size:10px}
+}
+@media(max-width:720px){
+ .garage-layout,.staging-layout{grid-template-columns:1fr}
+ .cars{grid-template-columns:repeat(3,1fr)}.spec{font-size:12px}
+ .league-boards{grid-template-columns:1fr}.tier-final{display:flex}
+ .board-driver{grid-template-columns:auto 1fr 22%}.board-driver .model{max-height:54px;object-fit:contain}
+ .track-plan{max-height:100%;width:45%;object-fit:contain}
+ .league-options{gap:5px;flex-wrap:wrap}.league-options button,.section-head button{font-size:12px;padding:6px 10px}
+ .section-head{gap:6px}.section-head small{font-size:10px}.section-head h2{font-size:18px}
+ .career-stats{gap:4px}.career-stats article{flex-direction:column;gap:4px;font-size:12px;padding:9px 2px}
+ .career-stats strong{font-size:16px}
+ .league-who{gap:4px}.league-who>b:first-child{width:28px}.league-who b{font-size:11px}
+ .league-who img{width:31px}
+ .league-row,.career-table>div{padding-inline:6px;font-size:12px}
+ .league-row:first-child{font-size:10px}
+ .counter{grid-template-columns:1fr 28%;gap:5px}
+ .vendor,.menu-kit{display:none}
+ .info{padding:12px 10px;gap:8px}.info h3{font-size:14px}.info p{font-size:14px;min-height:3.8em}.info .cta{font-size:11px}
+ .market-items{grid-template-columns:repeat(3,1fr);gap:5px}
+ .market-item .object{height:59px}.market-item .strip,.market-item b{font-size:11px;letter-spacing:.03em}
+ .market-item.proceed{grid-column:1/-1;display:flex;justify-content:space-around;padding:6px}.proceed .chequered{width:45px;height:30px;background-size:14px 14px}.proceed b,.proceed .strip{background:none;border:none;box-shadow:none}
+ .stock{font-size:13px;flex-wrap:wrap;padding:10px;gap:8px}.stock p{max-width:100%}
+ .stat{font-size:13px}.stat small{font-size:9px}.topbar{grid-template-columns:1fr 57% 1fr;padding-inline:5px;min-height:56px}
+ #settings-btn{display:none}.menu,.panel-page{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+ .logbook{justify-content:space-between;gap:4px}.logbook small,.logbook span{font-size:10px}.logbook b{font-size:13px}
+ .main-list{width:min(100%,310px)}.main-list button{min-height:43px}.start{padding:16px;gap:14px}
+ .mode-select{display:grid;grid-template-columns:1.25fr 1fr}.mode-select label{display:grid;gap:6px;font-size:11px;min-width:0}
+ .mode-select select{padding:4px;width:100%;font-size:12px}
+ .tracks,.guide{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .track-info h3{font-size:12px}.track-info small{font-size:11px}
+ #settings .upgrade-card{padding:9px}
+}
+@media(max-width:570px){
+ .hero-art{background:linear-gradient(0deg,#0d0c0f 38%,#130d13d9 51%,#0000 70%),url('./assets/hero.webp') 82% 0/auto 51% no-repeat}
+ .start{padding:max(39vw,142px) 10px 12px;min-height:0}
+ .main-list{width:100%;grid-template-columns:1fr 1fr;padding:7px}
+ .main-list h1,.main-list .cta{grid-column:1/-1}
+ .main-list h1{font-size:13px;padding:7px}
+ .main-list button{font-size:13px;text-align:center;letter-spacing:0;padding:5px 10px;min-height:48px}
+ .main-list button:not(.cta):before{display:none}
+ .main-list .cta{font-size:16px}.logbook .photo{width:15%}
+ #menu-car{max-width:23%}.logbook b{font-size:11px}.logbook span,.logbook small{font-size:9px}
+ footer{gap:7px;font-size:9px}footer .text-btn{font-size:10px}
+ .paint,.paint label{gap:4px}.paint label{font-size:10px}
+ #swatches{gap:2px}#swatches button{width:22px}
+ .repair-card .cta{margin-left:auto}.repair-card button{padding:5px 8px}
+ #damage{width:100%;text-align:center}
+ .spec{font-size:10px}
+ .league-options .toggle{font-size:13px}.section-head small{display:none}
+ #garage-sprite{width:80%}
+ .guide{font-size:13px}.guide small{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .topbar{min-height:44px;padding-block:3px}
+ .menu,.panel-page{padding-top:8px}.start{padding:10px 20px;min-height:0;gap:7px}
+ .main-list{gap:3px;width:300px}.main-list button{min-height:36px;font-size:14px;padding-block:5px}
+ .main-list h1{font-size:12px;padding:2px 0 6px}
+ .mode-select select{min-height:34px;font-size:12px}.mode-select label{font-size:11px}
+ .mode-select{display:flex}.mode-select label{display:flex}
+ .stat{font-size:13px}.stat small{font-size:9px}
+ .market-item .object{height:52px}
+ .board-driver .rival-portrait{width:32px}
+}
+#game{position:fixed;inset:0;background:#101820;z-index:10;touch-action:none;overflow:hidden}#race-canvas{width:100%;height:100%;display:block;touch-action:none}#fps{font-size:10px;color:var(--teal)}.meter{height:7px;background:#485453;overflow:hidden;border-radius:2px}.meter i{display:block;width:100%;height:100%;background:var(--amber)}.touch-controls{position:absolute;inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:end;pointer-events:none}.steering,.pedals{display:flex;gap:10px;align-items:end}.touch-controls button{width:clamp(56px,10vw,92px);height:clamp(56px,9vw,86px);background:#152529d9;border:2px solid #b2bfad88;color:var(--paper);font-size:clamp(14px,2vw,22px);font-weight:900;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}.touch-controls .gas{background:#c68b14ca;color:#12191c;border-color:#ffcf78}.touch-controls .boost-btn{font-size:11px;height:47px;width:54px;color:var(--amber)}.touch-controls .pressed{background:var(--amber);color:var(--ink);transform:scale(.95)}.overlay{position:absolute;inset:0;background:#0c151cba;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:20;padding:15px;overflow:auto}.overlay article{background:#18252a;border:2px solid var(--amber);border-radius:6px;padding:20px;display:grid;gap:12px;min-width:min(300px,95vw);max-width:500px;width:100%;text-align:center}.overlay h2{font-size:50px;color:var(--amber)}.overlay .secondary,.overlay .cta{width:100%}.results .row{display:flex;justify-content:space-between;padding:7px;border-top:1px solid var(--line);font-size:13px}.results .row.you{color:var(--amber);font-weight:900}#result-summary{color:var(--teal);font-weight:800}.results .row span{min-width:65px;text-align:left}.results .row span:last-child{text-align:right}.overlay .results{gap:7px}.overlay .results h2{font-size:40px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c282d;border:1px solid var(--amber);padding:12px 18px;z-index:30;border-radius:4px}
 @media(pointer:fine){.touch-controls{opacity:.85}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.garage-car{height:108px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#3b4a49 0%,#182226 70%);border:1px solid #3a4545;border-radius:4px}.garage-car img{width:92px;height:105px;object-fit:contain;transform:rotate(10deg);filter:drop-shadow(4px 5px 2px #080e12)}.garage-car img+svg{display:none}.touch-controls button{border-radius:50%;box-shadow:inset 0 0 0 4px #182323,0 2px 10px #10182066;border:3px solid #e6d7b48c}.touch-controls .gas{background:#352712eb;color:var(--amber);border-color:#ffbc47}.touch-controls [data-control=brake]{background:#4c2426e8;color:#ffdfba;border-color:#d87161}.touch-controls .boost-btn{border-color:var(--teal);color:var(--teal);background:#172d2fdd}.touch-controls .pressed{background:var(--amber);color:var(--ink)}
-.track .picture{background-size:cover;background-position:center 58%}.track .picture canvas{width:46%;height:88%;right:4px;left:auto;top:6%;filter:drop-shadow(0 2px 2px #101820);background:#10182055;border-radius:4px}.track .picture .index,.track .lock{z-index:1}.track .track-info{background:linear-gradient(130deg,#1a272a,#223438)}.hero-copy{max-width:65%}@media(max-width:760px){.hero-copy{max-width:100%}.hero-art{background-position:65% center}}
-/* Garage: illuminated selected vehicle and compact roster, workshop upgrade wall. */
-.garage-layout{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(320px,1fr);gap:18px;align-items:start}.garage-left,.garage-right{display:grid;gap:14px}.garage-stage{position:relative;isolation:isolate;overflow:hidden;min-height:350px;background:radial-gradient(ellipse at 65% 53%,#aa77524f 0%,transparent 56%),linear-gradient(125deg,#142128 0%,#202b2e 45%,#121b20 100%);border:1px solid #56635b;border-radius:5px}.garage-stage::before{content:'';position:absolute;inset:0;z-index:-2;background:url('./assets/terrain-concrete.webp') center/260px repeat;opacity:.2;mix-blend-mode:luminosity}.workshop-grid{position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 64px,#17252b75 65px 67px),repeating-linear-gradient(0deg,transparent 0 64px,#14202885 65px 67px),radial-gradient(ellipse at 70% 40%,#ffbd6659,transparent 55%);mask-image:linear-gradient(180deg,transparent,#000 55%)}.garage-stage-copy{position:absolute;top:22px;left:22px;z-index:2;display:grid;gap:10px}.garage-stage-copy h3{font-size:clamp(32px,4.2vw,62px);color:#fff3d7;text-shadow:3px 3px #101820;max-width:350px}.stage-tag{background:#101820eb;color:var(--amber);border-left:3px solid var(--amber);padding:8px 12px;width:max-content;font-size:12px;font-weight:900}.garage-stage>img{position:absolute;z-index:1;width:44%;height:83%;top:9%;right:9%;object-fit:contain;transform:rotate(32deg);filter:drop-shadow(21px 12px 8px #0c1317bf) drop-shadow(0 0 1px #fff3d766)}.stage-floor{position:absolute;right:14px;bottom:10px;color:#c7b694;font-size:10px;letter-spacing:1.5px;font-weight:900}.garage-left .cars{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.garage-left .car-card{padding:8px;gap:6px}.garage-left .car-card h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.garage-left .garage-car{height:74px}.garage-left .garage-car img{height:72px;width:60px;transform:rotate(30deg)}.garage-left .car-card .spec{gap:4px;font-size:10px}.garage-left .car-card button{font-size:10px;min-height:36px;padding:6px 4px}.garage-right .upgrade-card{background:linear-gradient(135deg,#162227,#1c2a30);border-color:#6b7263}.garage-right .upgrade-card h3{color:var(--amber);font-size:27px}.garage-right .upgrade-row{padding:14px 0;min-height:82px}.garage-right .upgrade-row b{font-size:17px;font-style:italic;letter-spacing:-.4px}.garage-right .upgrade-row button{background:var(--amber);color:#131d22;border:0;min-width:78px;font-weight:900;box-shadow:0 2px 0 #996517}.upgrade-levels{display:flex!important;flex-direction:row;gap:5px!important}.upgrade-levels i{height:9px;width:32px;background:#475250;transform:skew(-12deg)}.upgrade-levels .filled{background:var(--amber)}.garage-actions{display:flex;gap:10px;margin-top:17px}.garage-actions>*{flex:1;min-width:0}.repair-card #damage{font-weight:900;color:#fff3d7}.repair-card .secondary{background:#fff3d7;color:#152229;border:0}.repair-card .cta{background:#e05c30;color:#101820;box-shadow:0 4px #9a391c}
-@media(max-width:850px){.garage-layout{grid-template-columns:1fr}.garage-stage{min-height:300px}.garage-stage-copy h3{font-size:42px}.garage-stage>img{right:6%;width:42%}.garage-right{grid-template-columns:1fr}.garage-left .car-card h3{font-size:15px}}
-@media(max-width:460px){.garage-stage{min-height:235px}.garage-stage-copy{left:12px;top:15px;gap:8px}.garage-stage-copy h3{font-size:32px}.garage-stage-copy .eyebrow{font-size:8px}.stage-tag{font-size:10px;padding:6px 8px}.garage-stage>img{right:3%;width:43%}.garage-left .cars{grid-template-columns:repeat(2,1fr)}.garage-left .car-card .spec{display:none}.garage-right .upgrade-row b{font-size:15px}.garage-right .upgrade-card{padding:14px}.garage-right .upgrade-row{min-height:74px}.garage-actions .cta,.garage-actions .secondary{padding:10px}}
-/* Main selection: full-bleed artwork and a horizontal motorsport card row. */
-.hero{background:#161d22}.hero-shade{background:linear-gradient(90deg,#10182070,#10182028 50%,transparent 78%)}.hero-copy{padding:32px clamp(24px,5vw,72px);max-width:70%}.hero-copy h1{font-size:clamp(80px,10.6vw,155px);margin:0 0 17px;color:var(--paper);line-height:.82;text-shadow:4px 5px 0 #101820}.hero-copy h1 em{color:var(--paper)}.hero-copy .speed-stripes{display:inline-block;width:16%;height:clamp(17px,3vw,38px);margin:0 0 0 10px;vertical-align:middle;transform:skew(-20deg)}.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin-top:24px}.hero-actions .cta{grid-column:1/-1;min-height:64px;font-size:30px;letter-spacing:.3px;text-align:center;background:linear-gradient(160deg,#ffce58,var(--amber) 80%);box-shadow:0 4px 0 #a2680e}.hero-actions .secondary{font-size:18px;min-height:47px;text-align:center;background:#132027e8;border:1.5px solid #e1d3b49e}.hero-art.has-art{background-position:center 58%}.circuit-section{padding-top:18px}.section-head{margin-bottom:10px}.track.active{border-radius:7px}
-@media(min-width:761px) and (orientation:landscape){.topbar{height:56px}.hero{height:clamp(330px,calc(100dvh - 280px),620px);min-height:330px}.hero-copy{padding-top:clamp(18px,4.2vh,54px)}.hero-copy h1{font-size:clamp(72px,min(10.6vw,15.7vh),155px)}.hero-actions{margin-top:18px;max-width:360px}.hero-actions .cta{min-height:58px;font-size:27px}.hero-actions .secondary{min-height:42px;padding:9px 13px;font-size:16px}.circuit-section{padding-top:13px}.section-head{min-height:45px}.section-head h2{font-size:clamp(26px,3vw,38px)}.tracks{gap:10px}.track{height:120px;isolation:isolate}.track .picture{height:100%;position:absolute;inset:0;z-index:-1;background-position:center 58%}.track .picture canvas{left:4px;right:auto;top:18%;width:29%;height:72%;background:#10182055}.track .track-info{position:absolute;left:31%;right:6px;bottom:9px;top:10px;padding:5px 7px;background:none;text-shadow:0 2px 3px #101820;justify-content:center;gap:5px}.track h3{font-size:clamp(15px,1.55vw,20px)}.track small{font-weight:700;color:#f0e3c8}.track .track-meta{font-size:10px}.track .lock{right:6px;top:4px;font-size:9px}.track .picture .index{font-size:9px;top:5px;left:5px}.track[aria-disabled=true]{opacity:.72}}
-@media(max-width:760px){.hero{height:385px}.hero-copy{max-width:95%;padding:30px 15px}.hero-copy h1{font-size:clamp(70px,15vw,112px)}.hero-copy .speed-stripes{width:12%;height:18px}.hero-actions{max-width:290px;margin-top:28px;gap:8px}.hero-actions .cta{min-height:59px;font-size:24px}.hero-actions .secondary{font-size:15px;min-height:43px}.hero-art.has-art{background-position:62% center}.hero-shade{background:linear-gradient(90deg,#10182095,#10182010 80%)}}
-@media(orientation:landscape) and (max-height:600px) and (min-width:761px){.hero{height:300px;min-height:300px}.hero-copy h1{font-size:83px}.hero-copy{padding:18px 24px}.hero-actions{max-width:295px;margin-top:10px}.hero-actions .cta{min-height:44px;font-size:23px}.hero-actions .secondary{min-height:36px;padding:7px;font-size:14px}}
-/* League signup: four actual entrants, original portraits, clear qualification. */
-.league-options{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:8px 12px;background:#202d32;border:1px solid #52615c;border-radius:5px}.league-options .toggle{padding:6px 0;font-size:13px;font-weight:700}.league-boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.league-board{background:#172329;border:1px solid #53635b;border-radius:7px;overflow:hidden;padding:0 12px 12px;display:grid;gap:10px;align-content:start}.league-board.locked{opacity:.62}.board-hero{margin:0 -12px;padding:15px 12px;background-size:cover;background-position:center 60%;border-bottom:2px solid #c0804e;display:grid;gap:6px;min-height:130px;text-shadow:0 2px 2px #101820}.board-hero h3{font-size:37px;color:#f7c07b}.tier-silver .board-hero{border-color:#c8d7db}.tier-silver .board-hero h3{color:#dfeaf0}.tier-gold .board-hero,.tier-final .board-hero{border-color:var(--amber)}.tier-gold .board-hero h3,.tier-final .board-hero h3{color:var(--amber)}.board-hero small,.board-detail{font-size:11px;font-weight:800;color:#f0dfbd}.board-detail{display:flex;flex-wrap:wrap;gap:5px 10px}.board-detail b{color:var(--amber)}.board-drivers{display:grid;gap:5px}.board-driver{display:flex;gap:9px;align-items:center;background:#263338;border:1px solid #394b49;padding:5px 7px;border-radius:3px}.rival-portrait{width:42px;height:42px;object-fit:cover;border-radius:3px;flex-shrink:0;border:1px solid #6b7464}.board-driver div{display:grid;gap:4px;min-width:0}.board-driver b{font-size:13px;font-style:italic}.board-driver small{font-size:10px;color:var(--muted)}.board-you{border-color:var(--amber);color:var(--amber)}.contract{display:flex;gap:8px;align-items:center;background:#20382f;border:1px solid #487865;padding:9px;border-radius:3px;min-height:62px}.contract input{accent-color:var(--amber)}.contract span{display:grid;gap:4px}.contract b{font-size:12px;color:#83dfb1}.contract small{font-size:11px;color:#d2ded0}.league-board .cta{min-width:0;width:100%;font-size:14px}.tier-final,.champion-board{grid-column:1/-1;border:2px solid var(--amber)}.tier-final .board-drivers{grid-template-columns:1fr 1fr}.champion-board{padding:19px;color:var(--amber)}.market{margin-top:17px}.market-items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.market-item{display:grid;gap:7px;background:#263338;border:1px solid var(--line);padding:12px;border-radius:4px}.market-item small{font-size:12px;color:var(--muted)}.market p{font-size:13px;color:var(--muted);line-height:1.4}.league-table{display:grid;gap:3px;margin:12px 0 25px}.league-row{display:grid;grid-template-columns:minmax(0,1fr) 70px 60px 65px;align-items:center;gap:6px;padding:6px 12px;background:#1b292e;border:1px solid #364747;font-size:13px}.league-head{background:#25343a;color:var(--muted);font-size:11px;font-weight:800}.league-you{border-color:var(--amber);color:var(--amber)}.league-who{display:flex;align-items:center;gap:8px}.league-who .rival-portrait{width:34px;height:34px}.league-who>b:first-child{width:30px;color:#c0cbbf}.career-subtitle{font-size:28px;margin-bottom:12px}.sim-result{font-size:11px;color:var(--muted)}.results .rival-portrait{width:28px;height:28px}.results .row{gap:7px;align-items:center}.results .row span:first-of-type{flex:1}.garage-left .cars{grid-template-columns:repeat(3,minmax(0,1fr))}.garage-actions{flex-wrap:wrap}.garage-actions>*{min-width:95px}.sell-btn{color:#efae96!important}.pulse-btn{border-color:#63d3e0!important;color:#63d3e0!important;font-size:10px!important}
-@media(max-width:900px){.league-boards{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-final,.champion-board{grid-column:1/-1}}
-@media(max-width:620px){.league-boards{grid-template-columns:1fr}.league-options{flex-wrap:wrap}.market-items{grid-template-columns:1fr}.league-row{grid-template-columns:minmax(0,1fr) 40px 36px 50px;font-size:12px;padding:6px}.league-who{gap:4px}.league-who .rival-portrait{width:28px;height:28px}.career-stats{gap:5px}.career-stats article{padding:8px}.career-stats strong{font-size:23px}.garage-left .cars{grid-template-columns:repeat(2,1fr)}.touch-controls .pulse-btn{position:absolute;right:160px;bottom:65px;width:55px;height:50px}.pulse-btn[hidden]{display:none!important}}
-.staging-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}.stage-track canvas{width:100%;height:auto;background:#101a20;border:1px solid #46564f;border-radius:5px}.stage-track #stage-track-info{margin-top:14px;color:var(--amber);font-weight:800}.stage-contract{padding:12px 0;font-size:14px;color:var(--teal);line-height:1.4}.staging-layout #stage-start{width:100%;font-size:24px}.staging-layout .board-driver{padding:9px}.staging-layout .rival-portrait{width:58px;height:58px}.staging-layout .board-driver b{font-size:16px}.staging-layout .board-driver small{font-size:12px}@media(max-width:700px){.staging-layout{grid-template-columns:1fr}.staging-layout .board-drivers{grid-template-columns:1fr 1fr}.staging-layout .rival-portrait{width:40px;height:40px}}
 .result-breakdown{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px;font-size:11px;border-bottom:1px solid #475250;color:var(--muted);text-align:left}.result-breakdown b{color:var(--paper);text-align:right}.result-breakdown:nth-child(4) b{color:var(--amber)}.results{max-height:calc(100dvh - 25px);overflow:auto}.results .row{flex-shrink:0}
-
-/* Portrait arcade: reserve a separate vertical row for the pulse control.
-   The whole status group (including the off-road badge) must end above
-   the pulse button, even when the contract wraps and safe-area grows. */
-@media (orientation:portrait) and (max-width:620px){
-  #game.has-combat .race-bottom {
-    bottom:max(146px,calc(env(safe-area-inset-bottom) + 130px));
-  }
-}
-
 /* Rally Noir combat expansion: a dedicated independent multitouch strip. */
 .combat-buttons{display:flex;gap:7px;align-items:end;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(clamp(56px,9vw,86px) + 10px);pointer-events:none}
 .combat-buttons[hidden]{display:none!important}.touch-controls .combat-btn{position:static!important;width:62px;height:52px;border-radius:12px;line-height:1.1;font-size:11px!important;font-weight:900;pointer-events:auto;padding:4px;box-shadow:inset 0 0 0 2px #15242a,0 2px 7px #09101388}
@@ -60,13 +269,6 @@
 #combat-hud{white-space:normal;line-height:1.15}
 #game.has-combat .gaugegroup .meter{width:100%;min-width:0}
 @media(max-width:390px){.touch-controls .combat-btn{width:50px;height:46px;font-size:10px!important}.touch-controls .combat-buttons{gap:5px}}
-
-.market-item-top{display:flex;gap:10px;align-items:center}.market-icon{display:flex;align-items:center;justify-content:center;flex:0 0 52px;height:42px;border:1px solid #596c66;background:linear-gradient(140deg,#35484c,#121e24);color:#f6cb85;font-size:25px;font-weight:900;text-shadow:1px 2px 0 #0b141a;border-radius:5px}.market-icon-spikes{font-size:16px;letter-spacing:-3px;color:#f9c175}.market-icon-oil{color:#c6b5ee}.market-icon-mine,.market-icon-mines{color:#ffb16b}.market-icon-ammo{color:#eaa18a}.market-icon-shield{color:#8ad9df}.market-icon-kit{color:#83e3ae}.market-item.reserved{border-color:#d9ba69;background:#34413a}.market-item.reserved .secondary{border-color:#d9ba69;color:#ffe0a2}
-
-.race-right .auto-drive{font-size:10px;font-weight:900;color:#d1d9cd;letter-spacing:0}
-.race-right .auto-drive.active{color:#10221c;background:#83d5ae;border-color:#b7ecca}
-@media(orientation:portrait) and (max-width:620px){.race-right{gap:4px;padding:4px;flex-wrap:wrap;justify-content:end;width:88px}.race-right #minimap{width:72px;height:42px}.race-right .icon-btn{width:36px;height:32px}.race-ui{gap:5px}.race-center{min-width:0;text-align:center}.race-center #race-title{max-width:125px;overflow-wrap:anywhere}}
-
 /* Instruments and driving area */
 #game{--rail:clamp(154px,20vw,248px);--top:0px;--commands:0px;font-variant-numeric:tabular-nums}
 #race-canvas{position:absolute;top:var(--top);left:var(--rail);width:calc(100% - var(--rail));height:calc(100% - var(--top) - var(--commands))}
@@ -180,3 +382,136 @@
  #game .touch-controls button:not(.combat-btn){width:clamp(49px,15vw,72px);height:clamp(49px,15vw,72px)}
  #game .touch-controls .combat-buttons{bottom:calc(clamp(49px,15vw,72px) + 6px);width:100%;right:0;justify-content:center;gap:12px}
 }
+/* Instruments et feux de départ */
+#race-canvas[data-pixels="on"]{image-rendering:pixelated}
+#panel{font-family:monospace;background:repeating-linear-gradient(transparent 0 3px,#0002 3px 4px),linear-gradient(110deg,#17171b,#080a11);border-right:3px ridge #86786d}
+#timer,#speed,.my-place strong,.rail-head,#rivals span:first-child{font-family:var(--pixel);font-weight:400}
+#timer{font-size:1.48em;color:#ffde94}
+.rail-head{padding:6px 3px;border:0;text-align:center;box-shadow:var(--frame);background:var(--plate)}
+#panel #race-title{font-size:.85em;color:#fff4e3;letter-spacing:0}
+#dial{display:none}
+.speedo{background:var(--grid);box-shadow:var(--frame);padding:4px;position:relative}
+#speed{color:#f4f3d9;font-size:2.15em}
+#panel .meter,.my-place{border-radius:0}
+#damage-meter{background:linear-gradient(#ffb152,#f53f21,#8d100b)}
+#boost-meter{background:linear-gradient(#affc78,#52c441,#13633e)}
+#ammo-meter{background:linear-gradient(#fff596,#ffb13b,#a7440d)}
+.my-place{background:var(--plate);box-shadow:var(--frame);gap:.2em;padding:.43em .5em;text-align:center}
+#panel #driver-name{background:linear-gradient(90deg,#0b070a,var(--own),#0b070a);text-shadow:1px 1px #000,0 0 4px #000;color:white;font:1em var(--pixel);padding:3px}
+#rivals>div{background:linear-gradient(#37343d,#1e1f29 42%,#111018 54%,#272529);box-shadow:inset 0 1px #978b80,inset 0 -1px #625653;gap:3px;border-left-width:5px;padding-right:4px}
+#rivals span:first-child{font-size:1.22em;text-shadow:2px 2px black}
+#rivals span:nth-child(2){font-size:.92em;letter-spacing:.025em}
+#rivals span:last-child{color:#f0dcca}
+#panel #minimap{background:var(--grid);box-shadow:var(--frame)}
+#countdown{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;border:3px ridge #a89e90;background:var(--plate);border-radius:0}
+#countdown i{border:2px inset #776f63;width:clamp(19px,2.4vw,38px)}
+#countdown#countdown .green{background:#072c19;box-shadow:inset 1px 3px 4px #000}
+#countdown[data-lamps="4"] i:not(.green){background:#4c1515;box-shadow:inset 1px 3px 4px #000}
+#countdown[data-lamps="4"] i.green{background:radial-gradient(circle at 37% 27%,white,#5cfe69 31%,#10af41);box-shadow:0 0 10px #70ff8c}
+.race-commands button,.touch-controls button{font-family:var(--pixel);box-shadow:inset 1px 1px #fff8,inset -2px -2px #0008,0 2px 2px #0006;text-shadow:1px 1px 2px #0a0302}
+.touch-controls .gas,.touch-controls .pressed{color:#fff9db}
+@media (orientation:landscape) and (min-height:531px){
+ #panel{gap:clamp(4px,1.03vh,14px);padding:1.25vh max(.75vw,8px) 1vh max(.75vw,env(safe-area-inset-left));font-size:clamp(11px,min(1.18vw,1.86vh),16px)}
+ .speedo{display:grid;grid-template-columns:1.2fr 1fr;height:clamp(55px,10vh,105px);align-items:center}
+ #dial{display:block;width:100%;grid-area:1/1;align-self:start}
+ .speedo div{grid-area:1/1;align-self:end;align-items:baseline;justify-content:center;flex-direction:row;gap:3px;text-shadow:1px 1px 2px black}
+ #speed{font-size:1.75em}
+ #car-profile{width:100%;max-height:100%;grid-area:1/2;image-rendering:pixelated}
+ .gauges-live{gap:.75vh}.my-place strong{font-size:1.9em}
+ #rivals{gap:4px}
+ #rivals>div{min-height:min(5.2vh,58px);grid-template-columns:1.6em 1fr auto}
+ .six #rivals>div{min-height:3.85vh}
+ #rivals span:first-child{font-size:1.49em}
+}
+@media(orientation:landscape) and (max-height:680px){
+ #panel{gap:.97vh}#panel label{margin-bottom:2px}
+ .personal-times{gap:2px}.inventory{gap:3px}
+ #rivals>div{min-height:3.8vh}
+ .six #rivals>div{min-height:0}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #panel{font-size:clamp(10px,2.9vh,13px);padding-inline:max(7px,env(safe-area-inset-left)) 7px}
+ .speedo{padding:3px 7px}
+ #speed{font-size:1.4em}#car-profile{display:block;width:33%;max-height:8vh}
+ #dial{display:block;width:33%}
+ #panel #rivals>div{line-height:1.2}
+}
+@media(orientation:portrait){
+ #panel{border-right:none}
+ #panel .rail-head{background:none;box-shadow:none}
+ #panel #race-title{font-size:.78em}#timer{font-size:1.14em}
+ #panel #speed{font-size:1.63em}
+ .speedo{justify-content:center;gap:3px}
+ #panel #dial{display:block;width:44%}
+ #panel .my-place{padding:2px}
+ #panel .my-place strong{font-size:1.3em}
+ #panel #rivals>div{border-left-width:2px;padding-right:0;gap:2px}
+ #rivals span:first-child{font-size:1em}#rivals span:nth-child(2){font-size:.84em}
+}
+/* Arrivée */
+#game:has(.overlay:not([hidden])),.overlay{touch-action:pan-y}
+.overlay{background:#090308cc;padding:10px;align-items:safe center}
+.overlay article,.overlay .results{background:radial-gradient(ellipse at top,#48201a,#1d0d11 65%,#110b0f);border:2px solid #131014;box-shadow:var(--frame);border-radius:0;min-width:0;width:min(100%,880px)}
+.overlay h2{font-size:29px}
+#pause-overlay article{max-width:590px;gap:8px}summary{color:#ffda9b;font:14px var(--pixel);padding:10px;cursor:pointer}
+#result-overlay .results{max-width:890px;padding:12px}
+#result-overlay .results h2{font-size:clamp(18px,2.95vh,29px)}
+.result-logo{max-width:80%;width:380px;display:block;margin:auto;max-height:6vh}
+.finish-layout{display:grid;grid-template-columns:1fr 1.18fr;gap:3%;align-items:start}
+.finish-layout.free{grid-template-columns:1fr}
+.rankline{display:grid;grid-template-columns:14% 1fr 21% 16%;gap:2px;background-color:#18141a;font:clamp(11px,1.72vh,16px)/1.26 var(--pixel);text-align:right}
+.rankline>*{border:1px outset #6a615b;padding:1px 4px}
+.rankline b:nth-child(2){text-align:left}
+.rankline .gain{background:#204736;color:#a4f2bc}
+#result-rows,.podium{display:grid;gap:5px}
+.finisher{display:grid;grid-template-columns:11% 21% 1fr 32%;align-items:center;gap:2%;padding:5px;border:2px outset #87786b}
+.finisher strong{font:clamp(22px,3.6vh,39px) var(--pixel);text-shadow:2px 2px #000}
+.finisher .rival-portrait{width:100%;max-height:10vh}
+.finisher div{display:grid;gap:4px;text-align:left;font:13px var(--pixel)}.finisher small{font:12px monospace;color:#c6c8cf}
+.finisher.own,.rankline.own{background:linear-gradient(100deg,#823623,#421918)}
+#net{color:var(--amber);font:15px var(--pixel);padding:10px 0}
+.result-actions{display:flex;gap:6px}.result-actions button{padding-inline:4px}
+#report{border-block:1px solid #81665a}
+#result-summary{font:14px monospace}
+@media(max-width:630px){
+ .finish-layout{grid-template-columns:1fr;gap:8px}.podium{grid-row:1}
+ .finisher{grid-template-columns:10% 17% 1fr 31%}.finisher div{font-size:12px}
+ .result-actions{position:sticky;bottom:0;background:#140b0d}.result-actions button{font-size:11px}
+ #result-overlay .results{padding:8px;max-width:100%}
+}
+#stage-drivers .board-driver{grid-template-columns:7% auto 1fr 28%;gap:8px}
+#stage-drivers .slot{font:22px var(--pixel);color:#f9e6c3;text-align:center;text-shadow:1px 2px black}
+#stage-map{aspect-ratio:2.15;object-fit:cover}
+#stage-track-info,.stage-contract{font-weight:bold}
+@media(orientation:landscape) and (max-height:540px){
+ #garage-sprite{width:min(84%,320px)}
+ .garage-layout .upgrade-row{min-height:58px;padding-block:3px}
+ .garage-layout .object{max-height:55px;object-fit:contain}
+ #staging .section-head{margin-bottom:5px}
+ #staging small:not(.board-driver small){display:none}
+ #staging .upgrade-card{padding:6px}
+ #staging .strip,#staging h3{margin:0 0 3px;font-size:12px;padding-block:5px}
+ #stage-map{height:36vh;object-fit:contain}
+ #stage-start{min-height:36px}
+ #stage-drivers .board-driver{padding:2px 6px}
+ #stage-drivers .model{max-height:33px;object-fit:contain}
+ #stage-track-info,.stage-contract{font-size:12px;padding-block:4px}
+}
+@media(orientation:landscape) and (min-height:690px){
+ #panel #rivals>div{grid-template-columns:1fr 26%;grid-template-rows:auto auto;gap:0 6px;padding:0 2px 0 6px;min-height:min(6.6vh,70px)}
+ #panel #rivals span:first-child{grid-column:2;grid-row:1/3;text-align:center;background:linear-gradient(135deg,#74716c,#211f21 60%,#413b39);box-shadow:var(--frame);align-self:stretch;place-content:center;font-size:1.75em}
+ #panel #rivals span:nth-child(2){grid-area:1/1;color:var(--paint);font:1em var(--pixel);text-shadow:1px 1px #000}
+ #panel #rivals span:last-child{grid-area:2/1;font-size:.86em}
+ #game.six #panel #rivals>div{min-height:4.7vh}
+}
+#ammo-stock{display:none}
+@media(orientation:landscape) and (min-height:740px){
+ #game:not(.six) #ammo-stock{display:flex;background:var(--grid);box-shadow:var(--frame);justify-content:space-around;padding:4px 1px}
+ #ammo-stock>div{display:flex;align-items:center;justify-content:center;width:32%;font:1em var(--pixel)}
+ #ammo-stock .object{width:65%;height:auto}
+ #game:not(.six) #ammo-stock:not([hidden])+.inventory{display:none}
+ #game:not(.six) #panel #minimap{max-height:13vh}
+}
+#game{contain:strict}
+#race-canvas{isolation:isolate}
+body:has(#game:not([hidden]))>:is(main,.panel-page,#topbar){visibility:hidden}

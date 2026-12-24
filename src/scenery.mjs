@@ -1,6 +1,7 @@
 // Static details are baked into the circuit canvas on load. Distances use the
 // same centreline and world coordinates as the physics and the start grid.
 import {nearest,positionAt} from './tracks.mjs';
+import {createRelief,bakeRelief} from './relief.mjs';
 
 const TAU = Math.PI*2;
 const between = (a,b) => Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -139,7 +140,7 @@ function landmarks(c,track,rnd){
         for(const side of [-1,1]){
           const p=point(track,s,side*(track.width/2+80));
           if(p.y<15||p.y>track.worldHeight-15)continue;
-          reserve(p.x,p.y,166,90);
+          clearings.push({x:p.x,y:p.y,w:166,h:90,stand:true,angle:p.angle+(side<0?Math.PI:0)});
           at(c,p,p.angle+(side<0?Math.PI:0),()=>{
             rect(c,'#06121adb',-78,-34,160,76);
             rect(c,'#565958',-79,-35,158,67);
@@ -246,38 +247,6 @@ function vegetation(c,track,rnd,art,clearings){
   for(const p of items)at(c,p,p.a,()=>c.drawImage(p.im,-p.w/2,-p.h/2,p.w,p.h));
 }
 
-function rail(c,track,side){
-  const edge=side*(track.width/2+28), coords=[];
-  const n=Math.ceil(track.length/6);
-  for(let i=0;i<=n;i++){
-    const p=point(track,track.length*i/n,edge);
-    // Discard the inner loops where the radius of a hairpin is smaller
-    // than the distance between its centreline and the rail.
-    coords.push(nearest(track,p.x,p.y).distance>Math.abs(edge)-2?p:null);
-  }
-  const wood=track.id==='pine',snow=track.id==='ice';
-  const beam=wood?'#76523d':snow?'#6797ae':'#626665';
-  const highlight=wood?'#c49871':snow?'#f2ffff':'#c8c9bb';
-  for(const [offset,size,color] of [[4,9,'#10182150'],[1.5,7,'#1b2329'],[0,5,beam],[-1,1.5,highlight]]){
-    c.save(); c.translate(offset*.75,offset); c.lineWidth=size;c.strokeStyle=color;
-    c.beginPath();
-    for(const [i,p] of coords.entries())if(p){
-      const prev=coords[i-1];
-      if(prev&&Math.hypot(prev.x-p.x,prev.y-p.y)<22)c.lineTo(p.x,p.y);
-      else c.moveTo(p.x,p.y);
-    }
-    c.stroke(); c.restore();
-  }
-  coords.forEach((p,i)=>{
-    if(!p||i%5!==0)return;
-    at(c,p,p.angle,()=>{
-      rect(c,'#1d252b',-2,-4.5,5,9);
-      rect(c,i%15===0?'#ffbf56':'#c7ccb9',-2,-4,3,7);
-      rect(c,'#f9f7e8',-2,-4,1,5);
-    });
-  });
-}
-
 function turns(c,track,rnd){
   const bends=[];
   for(let s=0;s<track.length;s+=22){
@@ -354,8 +323,9 @@ export function scenery(c,track,rnd,art){
     c.strokeStyle=ice?'#18567c61':'#74614255'; c.lineWidth=track.width; c.stroke();
   }
   const clearings=landmarks(c,track,rnd);
-  vegetation(c,track,rnd,art,clearings);
-  rail(c,track,-1); rail(c,track,1);
+  const scene=createRelief(track,clearings);
+  vegetation(c,track,rnd,art,clearings.concat(scene.free));
+  bakeRelief(c,scene);
   turns(c,track,rnd);
   lighting(c,track);
   c.restore();

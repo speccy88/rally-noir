@@ -10,7 +10,7 @@ export function combatLoadout(car,market=null){
  if(kit.includes('rocket')){car.boostCapacity=175;car.boost=175}
 }
 export function courseHazards(track){
- return Array.from({length:6},(_,i)=>({...positionAt(track,track.length*(.10+i*.145),(i%2?1:-1)*track.width*.17),kind:'oil',owner:null,active:true,until:Infinity,r:19}));
+ return Array.from({length:6},(_,i)=>({...positionAt(track,track.length*[.111,.222,.389,.556,.667,.833][i],(i%2?1:-1)*track.width*.17),kind:'oil',owner:null,active:true,until:Infinity,r:19}));
 }
 function addEffect(race,x,y,kind,extra={}){race.effects.push({x,y,kind,t:race.elapsed,...extra});if(race.effects.length>100)race.effects.splice(0,race.effects.length-100)}
 export function applyCombatDamage(race,target,source,amount,kind){

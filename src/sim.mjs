@@ -39,7 +39,7 @@ export function createRace(track,{car=CARS[0],upgrades={},damage=0,mode='career'
  if(kit.includes('cell')){bots[0].boostCapacity=145;bots[0].boost=145}
  if(kit.includes('shield'))bots[0].shield=true;
  if(arcade){bots.forEach((c,i)=>combatLoadout(c,i===0?kit:null));if(kit.includes('sabotage')&&bots.length>1){const rival=bots.slice(1).sort((a,b)=>b.spec.top-a.spec.top)[0];rival.damage=18;}}
- const pickups=arcade?Array.from({length:18},(_,i)=>{const p=positionAt(track,(i+.5)*track.length/18,(i%2?1:-1)*track.width*.22);return {...p,id:i,type:['boost','repair','pulse','ammo','cash','hazard'][i%6],active:true,respawn:0}}):[];
+ const pickups=arcade?Array.from({length:18},(_,i)=>{const p=positionAt(track,Math.min(track.length-195,(i+.5)*track.length/18),(i%2?1:-1)*track.width*.22);return {...p,id:i,type:['boost','repair','pulse','ammo','cash','hazard'][i%6],active:true,respawn:0}}):[];
  const contractTokens=contract?.id==='tokens'?[.18,.48,.79].map((f,i)=>({...positionAt(track,track.length*f,(i%2?1:-1)*track.width*.12),active:true})):[];
  return {contract,contractTokens,contractCollected:0,track,mode,difficulty,laps,cars:bots,elapsed:0,countdown:3.6,ended:false,results:null,frame:0,player:bots[0],events:[],rank:bots[0].slot+1,arcade,pickups,pulses:[],hazards:arcade?courseHazards(track):[],effects:[]};
 }

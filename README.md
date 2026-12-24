@@ -123,3 +123,15 @@ Chaque passage valide est interpolé dans le dernier pas de temps. Les temps par
 Le deuxième reçoit la moitié et le troisième un huitième de la bourse des manches ordinaires, avec arrondi au crédit. La proportion observée dans la catégorie supérieure est appliquée aux trois catégories. La finale sur l’Anneau du Fjord est accessible au premier du championnat. Le palmarès conserve les dix meilleures victoires locales selon le nombre de courses, puis le temps du duel. Recommencer le championnat conserve les records et le palmarès.
 
 La revente reste volontaire. La réparation partielle restaure jusqu’à 10 points. En course, la clé restaure 2 à 5 points et les billets ajoutent 50 crédits au gain si le pilote termine une manche de championnat. L’IA utilise des rafales et ne déclenche ses défenses qu’en présence d’un poursuivant. Les touches d’action rapides restent enregistrées jusqu’au prochain pas de simulation.
+
+## Version 6 — affichage en perspective et menus
+
+Le mode rétro est activé par défaut. Décochez « Rendu rétro en course » dans les paramètres pour utiliser la résolution supérieure. Les deux modes partagent la simulation à 120 Hz, le même cadrage et les mêmes collisions. La sauvegarde du championnat reste compatible avec la version précédente.
+
+- Le module `src/relief.mjs` projette les sommets du décor au-dessus du plan de course. Le sol conserve ses coordonnées. La hauteur modifie le déplacement apparent par rapport à la caméra. Les ombres fixes sont calculées pendant la préparation du terrain. Les passerelles s’estompent au passage du joueur.
+- Le module `src/showroom.mjs` calcule les modèles des six voitures, les surfaces visibles et l’éclairage du garage. La course conserve les sprites en vue de dessus. Les couleurs affichées avant le départ et à l’arrivée suivent le pilote.
+- Le module `src/objects.mjs` contient vingt dessins originaux. Le guide des paramètres et de la pause utilise les mêmes images que la piste. Les pièges posés en course peuvent naturellement se retrouver sur un autre objet.
+- Le module `src/console.mjs` dessine le compteur et la maquette de la piste. Le classement affiche pour chaque pilote la différence entre les points avant et après la ronde, y compris les deux autres courses simulées.
+- Le fichier `assets/rally.woff` est livré avec le jeu. Sa reconstruction facultative avec `python3 tools/lettering.py` demande fontTools. Le jeu et sa compilation habituelle ne dépendent pas de Python.
+
+Pour vérifier les règles et la présentation, exécutez `node --test tests/*.test.mjs`, puis `node build.mjs`.
