@@ -1,11 +1,12 @@
 import {TRACKS,positionAt} from './tracks.mjs';
-import {CARS,UPGRADES,createRace,step,speedKph,formatTime} from './sim.mjs';
-import {loadCareer,saveCareer,fresh,unlocked,buyCar,buyUpgrade,upgradeCost,repair,repairCost,settleRace} from './career.mjs';
+import {CARS,UPGRADES,createRace,step,speedKph,formatTime,orderCars} from './sim.mjs';
+import {loadCareer,saveCareer,fresh,unlocked,buyCar,buyUpgrade,upgradeCost,upgradeLimit,repair,repairCost,settleRace,partialRepair,emergencyRepair,sellValue,tradeIn} from './career.mjs';
+import {boards,finalBoard,standings,playerRank,MARKET,marketBuy,sponsorAdvance,settleLeague} from './league.mjs';
 import {Controls} from './controls.mjs';
 import {Renderer,preloadArt} from './render.mjs';
 const $=id=>document.getElementById(id);
-let career=loadCareer(),selected=TRACKS[0],race=null,renderer=null,controls=null,paused=false,raf=0,last=0,acc=0,frameTimes=[],activeSetup=null;
-const settings={autoGas:false,touch:true,fps:false,...(()=>{try{return JSON.parse(localStorage.getItem('rally-noir-settings'))??{}}catch{return{}}})()};
+let career=loadCareer(),selected=TRACKS[0],race=null,renderer=null,controls=null,paused=false,raf=0,last=0,acc=0,frameTimes=[],activeSetup=null,pendingSetup=null;
+const settings={autoGas:false,touch:true,fps:false,arcade:false,...(()=>{try{return JSON.parse(localStorage.getItem('rally-noir-settings'))??{}}catch{return{}}})()};
 const trackNames={cinder:'Cinder Valley',harbor:'Glass Harbor',pine:'Black Pine Pass',salt:'Saltline 9',night:'Neon Divide',ice:'Whiteout Basin'};
 const envNames={cinder:'Désert · Aube',harbor:'Port industriel · Crépuscule',pine:'Forêt · Brume',salt:'Salines · Midi',night:'Corniche · Nuit',ice:'Plateau gelé · Neige'};
 const surfaceNames={sand:'Sable',asphalt:'Asphalte',gravel:'Gravier',salt:'Sel',ice:'Glace'};
@@ -14,23 +15,23 @@ const desc={engine:'Accélération et vitesse de pointe',tires:'Adhérence et st
 const cash=n=>Math.round(n).toLocaleString('fr-CA')+' $';
 function notify(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(notify.t);notify.t=setTimeout(()=>$('toast').hidden=true,2200)}
 function persist(){if(!saveCareer(career))notify('Stockage local indisponible : progression non sauvegardée.')}
-function stats(){ $('money').textContent=cash(career.cash);$('pilot').textContent=career.wins>=6?'AS':career.completed&&Object.keys(career.completed).length>=3?'PRO':'ROOKIE';}
-function view(name){for(const id of ['menu','garage','career','settings'])$(id).hidden=id!==name;window.scrollTo({top:0,behavior:'instant'});stats();if(name==='menu')drawTracks();if(name==='garage')drawGarage();if(name==='career')drawCareer();}
+function stats(){ $('money').textContent=cash(career.cash);$('pilot').textContent=career.league.champion?'CHAMPION':'#'+playerRank(career.league)+'/20';}
+function view(name){for(const id of ['menu','garage','career','settings','league','staging'])$(id).hidden=id!==name;window.scrollTo({top:0,behavior:'instant'});stats();if(name==='menu')drawTracks();if(name==='garage')drawGarage();if(name==='career')drawCareer();if(name==='league')drawLeague();}
 function el(tag,classes,text){const e=document.createElement(tag);if(classes)e.className=classes;if(text!==undefined)e.textContent=text;return e}
 function preview(canvas,t){const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,k=Math.min(w/1800,h/1000)*.92;
  c.clearRect(0,0,w,h);c.save();c.translate((w-1800*k)/2,(h-1000*k)/2);c.scale(k,k);c.lineJoin='round';c.lineCap='round';
  c.beginPath();t.pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.strokeStyle='#192421';c.lineWidth=t.width+32;c.stroke();c.strokeStyle=t.edge;c.lineWidth=t.width+9;c.stroke();c.strokeStyle=t.road;c.lineWidth=t.width;c.stroke();const p=positionAt(t,0);c.fillStyle='#fff3d7';c.beginPath();c.arc(p.x,p.y,35,0,Math.PI*2);c.fill();c.restore();}
 function drawTracks(){
- const mode=$('mode').value;const root=$('tracks');root.replaceChildren();
+ const mode=$('mode').value;document.querySelector('.circuit-section h2').textContent=mode==='career'?'CIRCUITS DE LIGUE':'CHOISIS TON CIRCUIT';const root=$('tracks');root.replaceChildren();
  TRACKS.forEach((t,i)=>{
-  const locked=mode==='career'&&!unlocked(career,t),b=el('button','track'+(selected.id===t.id?' active':''));b.type='button';b.setAttribute('aria-pressed',String(selected.id===t.id));b.setAttribute('aria-disabled',String(locked));
+  const locked=false,b=el('button','track'+(selected.id===t.id?' active':''));b.type='button';b.setAttribute('aria-pressed',String(selected.id===t.id));b.setAttribute('aria-disabled',String(locked));
   const picture=el('div','picture');picture.style.setProperty('--ground',t.ground);picture.style.backgroundImage='linear-gradient(90deg,#101820cc 0%,#10182099 48%,#10182022 100%),url(./assets/track-'+i+'.webp)';
   const cv=document.createElement('canvas');cv.width=240;cv.height=160;preview(cv,t);picture.append(cv,el('span','index',String(i+1).padStart(2,'0')));if(locked)picture.append(el('span','lock','VERROUILLÉ'));
   const info=el('div','track-info');info.append(el('h3','',trackNames[t.id]),el('small','',envNames[t.id]+' · '+surfaceNames[t.surface]));
-  const meta=el('div','track-meta');meta.append(el('span','',t.laps+' TOURS'),el('span','',mode==='career'?cash(t.purse):'LIBRE'));info.append(meta);b.append(picture,info);
-  b.onclick=()=>{if(locked){notify('Termine le circuit précédent sur le podium.');return}selected=t;drawTracks()};root.append(b);
+  const meta=el('div','track-meta');meta.append(el('span','',t.laps+' TOURS'),el('span','',mode==='career'?'LIGUE':'LIBRE'));info.append(meta);b.append(picture,info);
+  b.onclick=()=>{selected=t;drawTracks();if(mode==='career'){notify('Choisis ensuite le niveau de course dans les inscriptions de ligue.')}};root.append(b);
  });
- if(mode==='career'&&!unlocked(career,selected)){selected=TRACKS.find(t=>unlocked(career,t))??TRACKS[0];drawTracks();return}
+ 
 }
 function drawGarage(){
  const root=$('cars');root.replaceChildren();
@@ -39,27 +40,60 @@ function drawGarage(){
  for(const t of CARS){
   const owned=career.owned.includes(t.id),chosen=career.selected===t.id,card=el('article','car-card'+(chosen?' selected':''));card.append(el('h3','',t.name));
   const image=document.createElement('div');image.className='garage-car';image.style.setProperty('--car',t.color);const sprite=el('img');sprite.src='./assets/car-'+CARS.indexOf(t)+'.webp';sprite.alt=t.name;image.append(sprite);image.innerHTML+='<svg viewBox="0 0 180 85" aria-hidden="true"><path d="M18 56L32 31 65 24 86 9h42l22 21 15 8 4 20-8 9H22Z" fill="var(--car)" stroke="#eee4c7" stroke-width="2"/><path d="M65 25l21-13h38l17 18H64z" fill="#152931"/><circle cx="50" cy="62" r="15" fill="#111921" stroke="#52635e" stroke-width="4"/><circle cx="141" cy="62" r="15" fill="#111921" stroke="#52635e" stroke-width="4"/><path d="M30 47h128" stroke="#ffe3a3" stroke-width="4"/></svg>';card.append(image);
-  const spec=el('div','spec');for(const [n,v] of [['Puissance',t.accel/270],['Vitesse',t.top/395],['Adhérence',t.grip/6.65]]){spec.append(el('span','',n));const bar=el('div','bar'),fill=el('i');fill.style.width=(v*100)+'%';bar.append(fill);spec.append(bar)}card.append(spec);
-  const btn=el('button',chosen?'secondary':'cta',chosen?'SÉLECTIONNÉ':owned?'CHOISIR':cash(t.price));btn.disabled=chosen||(!owned&&career.cash<t.price);btn.onclick=()=>{if(buyCar(career,t.id)){persist();stats();drawGarage()}};card.append(btn);root.append(card);
+  const spec=el('div','spec');for(const [n,v] of [['Puissance',t.accel/315],['Vitesse',t.top/445],['Adhérence',t.grip/7.35]]){spec.append(el('span','',n));const bar=el('div','bar'),fill=el('i');fill.style.width=(v*100)+'%';bar.append(fill);spec.append(bar)}card.append(spec);
+  const btn=el('button',chosen?'secondary':'cta',chosen?'SÉLECTIONNÉ':owned?'CHOISIR':cash(t.price));btn.disabled=chosen||(!owned&&career.cash<t.price);btn.title=!owned&&career.cash<t.price?'Crédits insuffisants : '+cash(t.price-career.cash)+' manquants':'';btn.onclick=()=>{if(buyCar(career,t.id)){persist();stats();drawGarage()}};card.append(btn);if(owned&&t.id!=='marten'){const sell=el('button','secondary sell-btn','VENDRE '+cash(sellValue(career,t.id)));sell.onclick=()=>{if(confirm('Vendre '+t.name+' et ses améliorations contre '+cash(sellValue(career,t.id))+' ?')&&tradeIn(career,t.id)){persist();stats();drawGarage()}};card.append(sell)}root.append(card);
  }
  const g=career.garage[career.selected],u=$('upgrades');u.replaceChildren();
- for(const item of UPGRADES){const level=g.upgrades[item.id]??0,cost=upgradeCost(career,item.id),row=el('div','upgrade-row'),left=el('div');left.append(el('b','',upgrades[item.id]+' · NIV. '+level+'/3'),el('small','',desc[item.id]));const segments=el('div','upgrade-levels');for(let i=0;i<3;i++)segments.append(el('i',i<level?'filled':''));left.append(segments);const b=el('button','secondary',cost===null?'MAXIMUM':cash(cost));b.disabled=cost===null||career.cash<cost;b.onclick=()=>{if(buyUpgrade(career,item.id)){persist();stats();drawGarage()}};row.append(left,b);u.append(row)}
- $('damage').textContent=Math.round(100-g.damage)+' % · '+(g.damage>30?'Dégâts à réparer':'Prêt pour la course');$('repair-btn').textContent='RÉPARER · '+cash(repairCost(career));$('repair-btn').disabled=!g.damage||career.cash<repairCost(career);
+ for(const item of UPGRADES){const level=g.upgrades[item.id]??0,limit=upgradeLimit(career,item.id),cost=upgradeCost(career,item.id),row=el('div','upgrade-row'),left=el('div');left.append(el('b','',upgrades[item.id]+' · NIV. '+level+'/'+limit),el('small','',desc[item.id]));const segments=el('div','upgrade-levels');for(let i=0;i<limit;i++)segments.append(el('i',i<level?'filled':''));left.append(segments);const b=el('button','secondary',cost===null?'MAXIMUM':cash(cost));b.disabled=cost===null||career.cash<cost;b.title=cost===null?'Niveau maximal de cette voiture':career.cash<cost?'Crédits insuffisants : '+cash(cost-career.cash)+' manquants':'Améliorer pour '+cash(cost);b.onclick=()=>{if(buyUpgrade(career,item.id)){persist();stats();drawGarage()}};row.append(left,b);u.append(row)}
+ $('damage').textContent=Math.round(100-g.damage)+' % · '+(g.damage>30?'Dégâts à réparer':'Prêt pour la course');$('repair-btn').textContent='RÉPARER · '+cash(repairCost(career));$('repair-btn').disabled=!g.damage||career.cash<repairCost(career);$('partial-repair-btn').textContent='20 % · '+cash(Math.ceil(Math.min(g.damage,20)*7));$('partial-repair-btn').disabled=!g.damage||career.cash<Math.ceil(Math.min(g.damage,20)*7);$('emergency-repair-btn').hidden=!(g.damage>=80&&career.cash<Math.ceil(Math.min(g.damage,20)*7));
 }
 function drawCareer(){
- const s=$('career-stats');s.replaceChildren();for(const [n,v] of [['COURSES',career.races],['VICTOIRES',career.wins],['CIRCUITS',Object.keys(career.completed).length+'/6']]){const a=el('article');a.append(el('small','',n),el('strong','',v));s.append(a)}
+ const s=$('career-stats');s.replaceChildren();for(const [n,v] of [['RANG',playerRank(career.league)+'/20'],['POINTS',career.league.points],['VICTOIRES',career.wins],['COURSES',career.races]]){const a=el('article');a.append(el('small','',n),el('strong','',v));s.append(a)}
+ const league=$('league-table');league.replaceChildren();const head=el('div','league-row league-head');head.append(el('b','','RANG / PILOTE'),el('span','','PTS'),el('span','','VICT.'),el('span','','COURSES'));league.append(head);
+ for(const d of standings(career.league)){const row=el('div','league-row'+(d.id==='you'?' league-you':'')),who=el('div','league-who');who.append(el('b','','#'+d.rank),portrait(d),el('b','',d.name));row.append(who,el('b','',d.points),el('span','',d.id==='you'?career.wins:d.wins),el('span','',d.id==='you'?career.races:d.races));league.append(row)}
  const tbl=$('career-table');tbl.replaceChildren();
- for(const t of TRACKS){const r=el('div');r.append(el('b','',t.name),el('span','',career.completed[t.id]?'#'+career.completed[t.id]:unlocked(career,t)?'À courir':'Verrouillé'),el('span','',formatTime(career.best[t.id])));tbl.append(r)}
+ for(const t of TRACKS){const r=el('div');r.append(el('b','',t.name),el('span','',career.completed[t.id]?'#'+career.completed[t.id]:'À courir'),el('span','',formatTime(career.best[t.id])));tbl.append(r)}
+}
+function portrait(d){const im=el('img','rival-portrait');const i=d.id==='you'?19:d.id==='boss'?0:Number(String(d.id).slice(1));im.src='./assets/rival-'+(Number.isFinite(i)?i:19)+'.webp';im.alt='';im.loading='lazy';return im}
+function drawLeague(){
+ const l=career.league,summary=$('league-summary');summary.replaceChildren();for(const [name,value] of [['RANG',playerRank(l)+'/20'],['POINTS',l.points],['RONDE',l.round+1]]){const a=el('article');a.append(el('small','',name),el('strong','',value));summary.append(a)}
+ $('arcade-toggle').checked=!!settings.arcade;
+ const schedule=boards(career),final=finalBoard(career),root=$('league-boards');root.replaceChildren();
+ if(l.champion){const win=el('article','league-board champion-board');win.append(el('h3','','CHAMPION DE LA LIGUE'),el('p','','Tu as remporté le duel final. Le championnat reste ouvert pour continuer à améliorer ton palmarès.'));root.append(win)}
+ for(const board of [...schedule,...(final?[final]:[])]){
+  const card=el('article','league-board tier-'+board.tier.id);if(!board.enabled)card.classList.add('locked');
+  const hero=el('div','board-hero');hero.style.backgroundImage='linear-gradient(90deg,#101820dd,#10182055),url(./assets/track-'+TRACKS.indexOf(board.track)+'.webp)';hero.append(el('small','',board.tier.label),el('h3','',board.tier.name),el('b','',board.track.name));const detail=el('div','board-detail');detail.append(el('b','',cash(board.tier.purse)+' · PRIX MAX'),el('span','',board.tier.laps+' TOURS · '+(board.tier.id==='final'?'DUEL':'4 PILOTES')),el('span','',board.tier.points[0]+' PTS POUR LA 1re PLACE'));hero.append(detail);card.append(hero);
+  const list=el('div','board-drivers');for(const d of board.drivers.slice(0,board.tier.id==='final'?1:3)){const r=el('div','board-driver');const rank=standings(l).find(x=>x.id===d.id)?.rank;const info=el('div');info.append(el('b','',d.name),el('small','',(rank?'Rang '+rank+' · ':'')+(CARS.find(c=>c.id===d.car)?.name??'')));r.append(portrait(d),info);list.append(r)}
+  const you=el('div','board-driver board-you');const info=el('div');info.append(el('b','','VOUS'),el('small','','Rang '+playerRank(l)+' · '+CARS.find(c=>c.id===career.selected).name));you.append(portrait({id:'you'}),info);list.append(you);card.append(list);
+  let contract=null;if(board.sponsor){const label=el('label','contract');contract=el('input');contract.type='checkbox';const body=el('span');body.append(el('b','',board.sponsor.name+' · +'+cash(board.sponsor.reward)),el('small','',board.sponsor.desc));label.append(contract,body);card.append(label)}
+  const btn=el('button','cta',board.enabled?'S’INSCRIRE':board.qualification);btn.disabled=!board.enabled;
+  btn.onclick=()=>{const g=career.garage[career.selected];if(g.damage>=100){notify('Répare la voiture ou demande le secours au garage.');view('garage');return}
+   const market=career.league.market;
+   pendingSetup={track:board.track,mode:'league',difficulty:$('difficulty').value,board,schedule,sponsor:!!contract?.checked,market,startDamage:market==='kit'?Math.max(0,g.damage-25):g.damage,arcade:!!settings.arcade};drawStaging();view('staging')};card.append(btn);root.append(card);
+ }
+ const market=$('market');market.replaceChildren();for(const item of MARKET){const a=el('div','market-item');a.append(el('b','',item.name),el('small','',item.desc));const b=el('button','secondary',l.market===item.id?'ACTIF':cash(item.cost));b.disabled=!!l.market||career.cash<item.cost;b.onclick=()=>{if(marketBuy(career,item.id)){persist();stats();drawLeague()}};a.append(b);market.append(a)}
+ $('market-status').textContent=l.market?'Équipement réservé à la prochaine course : '+MARKET.find(x=>x.id===l.market).name+'.':'Un équipement maximum par course, sans argent réel.';
+ $('advance-btn').disabled=!!l.debt||career.cash>=900;$('debt-status').textContent=l.debt?'Solde de l’avance : '+cash(l.debt)+' · échéance ronde '+(l.debtDue??l.round)+'.':'Avance fictive : +750 $, remboursement 1 000 $ après quatre rondes. Le garde-fou conserve 300 $ pour l’atelier.';
+}
+function drawStaging(){
+ const b=pendingSetup.board,t=b.track,canvas=$('stage-map'),c=canvas.getContext('2d');
+ $('stage-title').textContent=b.tier.name+' · '+t.name.toUpperCase();$('stage-track-name').textContent=t.name.toUpperCase();preview(canvas,t);
+ const k=Math.min(canvas.width/1800,canvas.height/1000)*.92;const st=positionAt(t,0),next=positionAt(t,t.length*.055);
+ const origin=[(canvas.width-1800*k)/2,(canvas.height-1000*k)/2];c.save();c.translate(...origin);c.scale(k,k);c.strokeStyle='#fff3d7';c.lineWidth=10;c.beginPath();c.moveTo(st.x,st.y);c.lineTo(next.x,next.y);c.stroke();c.translate(next.x,next.y);c.rotate(next.angle);c.fillStyle='#fff3d7';c.beginPath();c.moveTo(30,0);c.lineTo(-10,-18);c.lineTo(-10,18);c.closePath();c.fill();c.restore();
+ $('stage-track-info').textContent=b.tier.laps+' tours · '+cash(b.tier.purse)+' à la 1re place · '+b.tier.points[0]+' points · '+(pendingSetup.arcade?'Duel arcade':'Rallye classique');
+ const drivers=$('stage-drivers');drivers.replaceChildren();for(const d of [{id:'you',name:'VOUS',car:career.selected},...b.drivers.slice(0,b.tier.id==='final'?1:3)]){const row=el('div','board-driver'+(d.id==='you'?' board-you':'')),info=el('div');const rank=standings(career.league).find(x=>x.id===d.id)?.rank;info.append(el('b','',d.name),el('small','',(rank?'Rang '+rank+' · ':'')+(CARS.find(c=>c.id===d.car)?.name??'')));row.append(portrait(d),info);drivers.append(row)}
+ $('stage-contract').textContent=pendingSetup.sponsor?'CONTRAT · '+b.sponsor.desc+' +'+cash(b.sponsor.reward):'Aucun contrat bonus.';if(pendingSetup.market)$('stage-contract').textContent+=' · Équipement : '+MARKET.find(x=>x.id===pendingSetup.market).name;
 }
 function applySettings(){ $('auto-gas').checked=!!settings.autoGas;$('touch-toggle').checked=!!settings.touch;$('fps-toggle').checked=!!settings.fps;$('touch-controls').hidden=!settings.touch;$('fps').hidden=!settings.fps}
 function stopRace(){cancelAnimationFrame(raf);controls?.close();controls=null;race=null;paused=false;$('game').hidden=true;$('pause-overlay').hidden=true;$('result-overlay').hidden=true;document.body.style.overflow='';}
 function beginRace(setup=null){
+ if(!setup&&$('mode').value==='career'){view('league');return}
  if(race)stopRace();
  activeSetup=setup??{track:selected,mode:$('mode').value,difficulty:$('difficulty').value};
  if(activeSetup.mode==='career'&&!unlocked(career,activeSetup.track)){notify('Circuit verrouillé.');return}
  const car=CARS.find(c=>c.id===career.selected)??CARS[0],g=career.garage[car.id];
- race=createRace(activeSetup.track,{car,upgrades:g.upgrades,damage:activeSetup.mode==='career'?g.damage:0,mode:activeSetup.mode,difficulty:activeSetup.difficulty,laps:activeSetup.mode==='time-trial'?2:activeSetup.track.laps});
- $('game').hidden=false;document.body.style.overflow='hidden';$('race-title').textContent=race.track.name.toUpperCase();$('result-overlay').hidden=true;$('pause-overlay').hidden=true;applySettings();
+ race=createRace(activeSetup.track,{car,upgrades:g.upgrades,damage:activeSetup.mode==='league'?g.damage:0,mode:activeSetup.mode,difficulty:activeSetup.difficulty,laps:activeSetup.board?.tier.laps??(activeSetup.mode==='time-trial'?2:activeSetup.track.laps),opponents:activeSetup.board?.drivers.slice(0,activeSetup.board.tier.id==='final'?1:3),arcade:activeSetup.arcade??(settings.arcade&&activeSetup.mode!=='time-trial'),market:activeSetup.market,contract:activeSetup.sponsor?activeSetup.board.sponsor:null});
+ $('game').hidden=false;document.body.style.overflow='hidden';$('race-title').textContent=race.track.name.toUpperCase();$('result-overlay').hidden=true;$('pause-overlay').hidden=true;$('pulse-btn').hidden=!race.arcade;$('pulse-hud').hidden=!race.arcade;$('contract-hud').hidden=!race.contract;applySettings();
  renderer=new Renderer($('race-canvas'),$('minimap'));controls=new Controls($('touch-controls'),{onPause:togglePause,onRestart:()=>{if(!race?.ended)beginRace(activeSetup)}});paused=false;acc=0;last=performance.now();frameTimes=[];raf=requestAnimationFrame(loop);
 }
 function togglePause(force){if(!race||race.ended)return;paused=force===undefined?!paused:!!force;controls?.release();$('pause-overlay').hidden=!paused;last=performance.now();acc=0}
@@ -74,17 +108,23 @@ function loop(now){
  raf=requestAnimationFrame(loop)
 }
 function hud(now){
- const p=race.player;$('rank').replaceChildren(document.createTextNode(String(race.rank)),el('span','','/'+race.cars.length));$('lap').textContent=Math.min(p.lap||1,race.laps)+'/'+race.laps;$('timer').textContent=formatTime(race.elapsed);$('speed').textContent=speedKph(p);$('boost-meter').style.width=p.boost+'%';$('damage-meter').style.width=(100-p.damage)+'%';$('offroad').hidden=!p.off;$('countdown').textContent=race.countdown>0?String(Math.ceil(race.countdown)):race.elapsed<.65?'GO!':'';
+ const p=race.player;$('rank').replaceChildren(document.createTextNode(String(race.rank)),el('span','','/'+race.cars.length));$('lap').textContent=Math.min(p.lap||1,race.laps)+'/'+race.laps;$('timer').textContent=formatTime(race.elapsed);$('speed').textContent=speedKph(p);$('boost-meter').style.width=(100*p.boost/p.boostCapacity)+'%';$('pulse-hud').textContent='ÉNERGIE · '+p.pulseCharges;$('pulse-btn').textContent='ÉNERGIE '+p.pulseCharges;if(race.contract)$('contract-hud').textContent=race.contract.id==='tokens'?'BALISES '+race.contractCollected+'/3':'CONTRAT · '+race.contract.name;$('damage-meter').style.width=(100-p.damage)+'%';$('offroad').hidden=!p.off;$('countdown').textContent=race.countdown>0?String(Math.ceil(race.countdown)):race.elapsed<.65?'GO!':'';
  if(settings.fps){frameTimes.push(now);while(frameTimes.length&&now-frameTimes[0]>1000)frameTimes.shift();$('fps').textContent=frameTimes.length>1?Math.round((frameTimes.length-1)*1000/(now-frameTimes[0]))+' FPS':'—'}
 }
 function showResults(){
- if(!$('result-overlay').hidden)return;controls?.release();const result=settleRace(career,race);if(!result)return;persist();stats();
- $('result-title').textContent=result.finished?(result.rank===1?'VICTOIRE !':'ARRIVÉE · #'+result.rank):'TEMPS ÉCOULÉ';
- $('result-summary').textContent=(result.amount?cash(result.amount)+' · ':'')+'Temps : '+formatTime(result.time)+' · Dégâts : '+result.damage+' %';
- const rows=$('result-rows');rows.replaceChildren();for(const item of race.results){const r=el('div','row'+(item.id===0?' you':''));r.append(el('span','','#'+item.rank+' '+item.name),el('span','',formatTime(item.time)));rows.append(r)}$('result-overlay').hidden=false;
+ if(!$('result-overlay').hidden)return;controls?.release();const result=activeSetup.board?settleLeague(career,race,activeSetup):settleRace(career,race);if(!result)return;persist();stats();
+ $('result-title').textContent=result.champion?'CHAMPION !':result.finished?(result.rank===1?'VICTOIRE !':'ARRIVÉE · #'+result.rank):race.player.wrecked?'ABANDON · DÉGÂTS':'TEMPS ÉCOULÉ';
+ $('result-summary').replaceChildren();
+ if(activeSetup.board){
+  const lines=[['Bourse de course',cash(result.prize??0)],['Contrat sponsor',result.sponsorAccepted?(result.sponsor?'Réussi · +'+cash(result.sponsor):'Non réussi · 0 $'):'Non sélectionné'],['Remboursement',result.debtPaid?'−'+cash(result.debtPaid):'0 $'],['GAIN NET',cash(result.amount-result.debtPaid)],['CLASSEMENT','+'+result.points+' pts · Rang '+result.rankAfter+'/20'],['Dégâts / Réparation',result.damage+' % · '+cash(Math.ceil(result.damage*7))]];
+  if(race.contract?.id==='tokens')lines.push(['Balises de contrat',race.contractCollected+'/3']);
+  if(race.arcade){const p=race.player.pickups;lines.push(['Bonus ramassés','Turbo '+p.boost+' · Soins '+p.repair+' · Énergie '+p.pulse+' · Glisse '+p.hazard])}
+  for(const [label,value] of lines){const line=el('div','result-breakdown');line.append(el('span','',label),el('b','',value));$('result-summary').append(line)}
+ }else $('result-summary').append(el('div','','Temps : '+formatTime(result.time)+' · Dégâts : '+result.damage+' %'));
+ const rows=$('result-rows');rows.replaceChildren();for(const item of race.results){const r=el('div','row'+(item.id===0?' you':''));if(activeSetup.board)r.append(portrait({id:item.id===0?'you':item.leagueId}));r.append(el('span','','#'+item.rank+' '+item.name),el('span','',item.wrecked?'DNF':formatTime(item.time)));rows.append(r)}if(activeSetup.board&&result.other?.length){for(const other of result.other)rows.append(el('div','sim-result','Simulé · '+other.tier+' : '+other.winner))} $('result-standings').hidden=!activeSetup.board;$('result-retry').textContent=activeSetup.board?'INSCRIPTIONS':'REJOUER';$('result-next').textContent=activeSetup.board?'GARAGE':'CONTINUER';$('result-overlay').hidden=false;
 }
 $('home').onclick=()=>view('menu');$('garage-btn').onclick=()=>view('garage');$('career-btn').onclick=()=>view('career');$('settings-btn').onclick=()=>view('settings');for(const b of document.querySelectorAll('[data-back]'))b.onclick=()=>view('menu');$('mode').onchange=drawTracks;
-$('race-btn').onclick=()=>beginRace();$('garage-race-btn').onclick=()=>beginRace();$('repair-btn').onclick=()=>{if(repair(career)){persist();stats();drawGarage()}};$('pause-btn').onclick=()=>togglePause();$('resume').onclick=()=>togglePause(false);$('restart').onclick=()=>beginRace(activeSetup);$('quit').onclick=()=>{stopRace();view('menu')};$('result-retry').onclick=()=>beginRace(activeSetup);$('result-next').onclick=()=>{stopRace();view('menu')};
+$('race-btn').onclick=()=>beginRace();$('garage-race-btn').onclick=()=>{$('mode').value='career';view('league')};$('repair-btn').onclick=()=>{if(repair(career)){persist();stats();drawGarage()}};$('partial-repair-btn').onclick=()=>{if(partialRepair(career)){persist();stats();drawGarage()}};$('emergency-repair-btn').onclick=()=>{if(emergencyRepair(career)){persist();stats();drawGarage();notify('Secours du sponsor : voiture à 35 % de condition.')}};$('league-standings').onclick=()=>view('career');$('stage-back').onclick=()=>{pendingSetup=null;view('league')};$('stage-start').onclick=()=>{if(!pendingSetup)return;const setup=pendingSetup;pendingSetup=null;career.league.market=null;persist();beginRace(setup)};$('advance-btn').onclick=()=>{if(sponsorAdvance(career)){persist();stats();drawLeague()}};$('arcade-toggle').onchange=e=>{settings.arcade=e.target.checked;try{localStorage.setItem('rally-noir-settings',JSON.stringify(settings))}catch{}};$('pause-btn').onclick=()=>togglePause();$('resume').onclick=()=>togglePause(false);$('restart').onclick=()=>beginRace(activeSetup);$('quit').onclick=()=>{const league=!!activeSetup.board;if(league&&race&&!race.ended){race.ended=true;race.rank=race.cars.length;race.results=orderCars(race).map((c,i)=>({rank:i+1,name:c.name,id:c.id,leagueId:c.leagueId,damage:c.damage,wrecked:c.wrecked,time:c.finish}));settleLeague(career,race,{...activeSetup,abandoned:true});persist()}stopRace();view(league?'garage':'menu')};$('result-retry').onclick=()=>{if(activeSetup.board){stopRace();view('league')}else beginRace(activeSetup)};$('result-next').onclick=()=>{const league=!!activeSetup.board;stopRace();view(league?'garage':'menu')};$('result-standings').onclick=()=>{stopRace();view('career')};
 for(const [id,key] of [['auto-gas','autoGas'],['touch-toggle','touch'],['fps-toggle','fps']])$(id).onchange=e=>{settings[key]=e.target.checked;try{localStorage.setItem('rally-noir-settings',JSON.stringify(settings))}catch{}applySettings()};
 $('reset-save').onclick=()=>{if(confirm('Réinitialiser les crédits, véhicules et résultats locaux ?')){career=fresh();persist();view('settings');notify('Carrière réinitialisée.')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&race&&!race.ended)togglePause(true)});window.addEventListener('resize',()=>renderer?.resize());

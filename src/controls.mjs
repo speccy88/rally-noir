@@ -1,4 +1,4 @@
-const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'boost',ShiftLeft:'boost',ShiftRight:'boost'};
+const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'boost',ShiftLeft:'boost',ShiftRight:'boost',KeyF:'pulse'};
 export class Controls{
  keys=new Set();pointers=new Map();
  constructor(root,{onPause=()=>{},onRestart=()=>{}}={}){
@@ -16,10 +16,10 @@ export class Controls{
   add(window,'blur',()=>this.release());add(document,'visibilitychange',()=>{if(document.hidden)this.release()});
  }
  release(){this.keys.clear();for(const p of this.pointers.values())p.btn.classList.remove('pressed');this.pointers.clear()}
- read(){const active=new Set([...[...this.keys].map(k=>keyMap[k]),...[...this.pointers.values()].map(x=>x.action)]);let steer=(active.has('right')?1:0)-(active.has('left')?1:0),gas=active.has('gas')?1:0,brake=active.has('brake')?1:0,boost=active.has('boost');
+ read(){const active=new Set([...[...this.keys].map(k=>keyMap[k]),...[...this.pointers.values()].map(x=>x.action)]);let steer=(active.has('right')?1:0)-(active.has('left')?1:0),gas=active.has('gas')?1:0,brake=active.has('brake')?1:0,boost=active.has('boost'),pulse=active.has('pulse');
   const pad=typeof navigator.getGamepads==='function'?[...navigator.getGamepads()].find(Boolean):null;
-  if(pad){if(Math.abs(pad.axes[0]??0)>.15)steer=pad.axes[0];gas=Math.max(gas,pad.buttons[7]?.value??0,pad.buttons[0]?.pressed?1:0);brake=Math.max(brake,pad.buttons[6]?.value??0,pad.buttons[1]?.pressed?1:0);boost ||= !!pad.buttons[2]?.pressed}
-  return {steer,gas,brake,boost};
+  if(pad){if(Math.abs(pad.axes[0]??0)>.15)steer=pad.axes[0];gas=Math.max(gas,pad.buttons[7]?.value??0,pad.buttons[0]?.pressed?1:0);brake=Math.max(brake,pad.buttons[6]?.value??0,pad.buttons[1]?.pressed?1:0);boost ||= !!pad.buttons[2]?.pressed;pulse ||= !!pad.buttons[3]?.pressed}
+  return {steer,gas,brake,boost,pulse};
  }
  close(){this.release();for(const off of this.handlers)off();this.handlers=[]}
 }
