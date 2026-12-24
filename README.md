@@ -2,6 +2,25 @@
 
 Jeu de rallye original, mobile-first, indépendant de Death Rally et de Dust Racing. Toutes les pistes, voitures, textures et illustrations ont été conçues pour ce jeu. Aucun moteur, fichier de jeu, musique ou enregistrement externe n'est inclus. Le jeu est silencieux.
 
+## Version 7 — conduite, rendu 3D et règles du championnat
+
+Les règles reprises du manuel concernent le championnat solo. La version 7 conserve les voitures, pilotes et circuits de Rally Noir. Les paragraphes qui documentent les versions plus anciennes décrivent les comportements de ces versions.
+
+- Les trois courses sont ouvertes dès le départ. Les recommandations de niveau ne bloquent plus les inscriptions. Chaque manche réunit quatre pilotes. La grille reste accessible sans compte à rebours d’inscription. La première place au classement des vingt pilotes donne accès au duel.
+- Le budget de départ passe à 495 crédits pour les nouvelles carrières. La reprise facultative vaut 25 % du prix du véhicule et des améliorations. Il est possible de conserver sa voiture en payant le plein prix. Les sauvegardes antérieures conservent leurs crédits et leurs améliorations acquises.
+- Les rangs 1 à 3 rapportent respectivement 3, 2 et 1 points en Bronze, 5, 3 et 1 en Argent, 8, 7 et 4 en Or. Une quatrième place, un abandon ou une destruction ne rapporte rien. Les couleurs des gains indiquent la catégorie. Le détail des deux courses simulées est consultable dans le bilan.
+- Les armes sont verrouillées pendant deux secondes après le feu vert. Le tir est simple sur les trois premiers modèles et double sur les trois derniers. Le marché propose huit mines pour une manche, des pointes, du carburant fusée et un sabotage. L’emprunt est ouvert à partir du second modèle. Il peut être remboursé avant l’échéance de trois courses.
+- Les dessins de piste sont partagés avec le guide. Les deux dollars flottants valent 50 et 150 crédits sur le podium. La clé restaure de 2 à 5 points, la grande clé jusqu’à 25 points. Le champignon ralentit le véhicule et lui fait perdre de l’adhérence. Les valeurs de ramassage non chiffrées par le manuel et l’usure du carburant fusée sont des choix de réglage de Rally Noir.
+- Les illustrations originales d’accueil, du garage, du marché et des portraits ont été produites avec Image Gen. Le choix du portrait se trouve dans les paramètres.
+
+### Rendu et mesures
+
+Les modules `chassis.mjs` et `showroom.mjs` partagent la géométrie des voitures. Le moteur WebGL 2 utilise des tampons de sommets réutilisables. Le circuit et les éléments en relief passent par `track-gpu.mjs`. Les objets et les effets sont regroupés dans `surface-fx.mjs`. Le mode de secours Canvas 2D projette les mêmes modèles avec un tampon de profondeur et échantillonne la partie visible du décor.
+
+La physique fonctionne à 120 Hz. Le jeu vise 60 images par seconde. Le module `cadence.mjs` réduit la résolution interne en cas de ralentissement soutenu, sans modifier la physique ni le champ de vision. La qualité remonte progressivement si la cadence se stabilise.
+
+Dans les paramètres, « Test 60 FPS » lance vingt secondes de conduite automatique sur Neon Divide avec six voitures. Le chronométrage exclut le chargement, le décompte et les pauses. Le rapport indique la moyenne, le 95e centile des intervalles entre images, les intervalles de plus de 25 ms, le moteur et la taille de l’image finale. Il ne modifie ni le championnat ni les records. Pour valider une tablette, lancer ce test sur l’appareil en mode rétro, puis en haute résolution. Un essai hors ligne des commandes graphiques ne mesure pas la cadence du navigateur sur l’appareil.
+
 ## Jouer
 
 ```sh
@@ -14,7 +33,7 @@ Servez `dist/` avec un serveur web statique HTTPS ou localhost. Aucune dépendan
 - **Course libre** : tous les circuits, cinq rivaux, sans modifier la carrière.
 - **Contre-la-montre** : seul, deux tours, sans modifier la carrière.
 - Trois niveaux de difficulté; Découverte pour apprendre la trajectoire. Mode arcade facultatif : impulsion d’énergie fictive, bouclier, bonus turbo/soins/énergie et zones glissantes (aucune arme réelle).
-- Clavier : WASD/flèches, Espace/Maj turbo, F tir, G piège, H huile et Q impulsion (arcade), P/Échap pause, R recommencer.
+- Le clavier standard utilise les flèches ou WASD/ZQSD, Espace ou Maj pour le turbo, F pour le tir, G pour la mine, H pour l’huile et E pour l’onde. F1 donne accès à l’aide, P ou Échap met en pause et R recommence. Le profil DOS 1996 utilise A et Z pour accélérer et freiner, les flèches pour tourner, Maj pour le turbo, Ctrl gauche pour tirer, Alt gauche pour la mine et Espace pour le klaxon visuel.
 - Tactile : boutons de direction et pédales indépendants, plusieurs doigts simultanément, option accélération automatique. Manette : stick gauche, gâchettes accélération/frein, bouton X turbo, Y impulsion (arcade) (mappage standard).
 - Les crédits, voitures, réparations, résultats et réglages sont locaux. Le mode hors ligne met en cache la version de l'app et les images après le premier chargement; l'installation dépend du navigateur. Sur iOS, utiliser Ajouter à l'écran d'accueil.
 
@@ -23,8 +42,8 @@ Servez `dist/` avec un serveur web statique HTTPS ou localhost. Aucune dépendan
 - `src/tracks.mjs` : six circuits inédits, splines fermées, projection sur la voie et interpolation par distance.
 - `src/sim.mjs` : simulation à pas fixe 120 Hz; direction dépendant de la vitesse, forces longitudinales/latérales, adhérence de terrain, frein, glisse, turbo, impacts, dégâts et limites hors route. IA utilisant les mêmes entrées et physique que le joueur; cible calculée en avant sur la spline. Classement par progression cumulée, passage des tours et temps d'arrivée.
 - `src/career.mjs` : validation/migration de sauvegarde locale, économie, garage, revente, réparation partielle/secours, résultats.
-- `src/league.mjs` : 19 rivaux originaux et joueur, trois cartes d’inscription déterministes, classification, points, contrats, simulation transparente des deux autres courses, marché, avance fictive et duel final. Récompenses attribuées une seule fois par course.
-- `src/render.mjs` : fond composé une fois par circuit à partir de textures/objets originaux, sprites de voiture, caméra, HUD, minimap, traces et poussière bornées; DPR plafonné à 1,8. La boucle d'affichage suit requestAnimationFrame; 60 FPS est une cible, pas une mesure garantie.
+- Le module `src/league.mjs` gère les 19 rivaux, les catégories, les points, les contrats, les courses simulées, le marché et le duel final.
+- Le module `src/render.mjs` prépare le circuit, suit les voitures et sélectionne le moteur graphique. Les ressources graphiques sont libérées en fin de course.
 - `src/controls.mjs` : touches physiques suivies individuellement, pointeurs indépendants, relâchement en cas de perte du focus, manette.
 - `src/app.mjs` : menus français, carrière, garage, paramètres et déroulement de course.
 - `build.mjs` : copie uniquement les fichiers statiques allowlistés et valide le contenu de dist; aucun test, fichier privé ou source non nécessaire au jeu n'est livré. `sw.js` : cache versionné, liste exacte des illustrations générée au build.
@@ -38,7 +57,9 @@ node build.mjs
 
 Les tests vérifient les projections de pistes, l'achèvement des six circuits par les adversaires avec la même physique, le décompte avant départ, les limites de piste, la carrière et l'économie, ainsi qu'un pilote de test utilisant uniquement les commandes normales qui finit sur le podium sur les six circuits en mode Découverte. Le pilote de test n'est pas un mode caché dans le jeu. Les tests déterministes ne remplacent pas l'essai interactif sur téléphone, tablette ou manette.
 
-## Évolution v2 : rythme de tournoi étudié
+## Historique des versions antérieures
+
+### Version 2 — rythme du tournoi
 
 La version 1 reste indépendante. La version 2 s'appuie sur l'étude du moteur
 open source dRally (urxp, commit 920d85a7f3c3b95abb685bc26b5f6d67a2f4b982),
@@ -105,7 +126,7 @@ atteindre le rang 1, mais ne constituent pas un essai de pilotage
 humain ni une mesure de difficulté sur tablette.
 
 
-## Réglages de conduite et chronométrage
+### Réglages antérieurs de conduite et de chronométrage
 
 La boucle de simulation avance par pas de 1/120 s. La carrosserie orientée mesure 42 × 22 unités. La projection des quatre axes distingue les contacts latéraux des impacts de face. Les glissières suivent le bord de piste à 18 unités et les contacts utilisent la largeur projetée de la voiture.
 
@@ -124,7 +145,7 @@ Le deuxième reçoit la moitié et le troisième un huitième de la bourse des m
 
 La revente reste volontaire. La réparation partielle restaure jusqu’à 10 points. En course, la clé restaure 2 à 5 points et les billets ajoutent 50 crédits au gain si le pilote termine une manche de championnat. L’IA utilise des rafales et ne déclenche ses défenses qu’en présence d’un poursuivant. Les touches d’action rapides restent enregistrées jusqu’au prochain pas de simulation.
 
-## Version 6 — affichage en perspective et menus
+### Version 6 — affichage en perspective et menus
 
 Le mode rétro est activé par défaut. Décochez « Rendu rétro en course » dans les paramètres pour utiliser la résolution supérieure. Les deux modes partagent la simulation à 120 Hz, le même cadrage et les mêmes collisions. La sauvegarde du championnat reste compatible avec la version précédente.
 

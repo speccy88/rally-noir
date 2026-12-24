@@ -17,7 +17,7 @@ test('countdown blocks movement, controls accelerate and steer, offroad barrier 
  assert(nearest(r.track,r.player.x,r.player.y).distance<=r.track.width/2+92.01);
 });
 test('race economy unlocks only podiums, upgrades and repairs are bounded, settle once',()=>{
- const s=fresh();assert(unlocked(s,TRACKS[0]));assert(!unlocked(s,TRACKS[1]));assert(!buyCar(s,CARS[3].id));assert(buyUpgrade(s,'engine'));assert.equal(s.garage.marten.upgrades.engine,1);s.garage.marten.damage=20;assert(repair(s));
+ const s=fresh();assert(unlocked(s,TRACKS[0]));assert(!unlocked(s,TRACKS[1]));assert(!buyCar(s,CARS[3].id));s.cash=850;assert(buyUpgrade(s,'engine'));assert.equal(s.garage.marten.upgrades.engine,1);s.garage.marten.damage=20;assert(repair(s));
  const r=createRace(TRACKS[0]);r.ended=true;r.player.finish=44;r.rank=2;assert(settleRace(s,r).amount>0);assert(unlocked(s,TRACKS[1]));assert.equal(settleRace(s,r),null);assert.equal(validateCareer(s).cash,s.cash);
 });
 import {wrapAngle,clamp} from '../src/sim.mjs';

@@ -15,6 +15,9 @@ test('simultaneous touch and keyboard controls release on blur, hidden page, can
   for(const [name,value] of [['window',win],['document',doc],['navigator',{}]])Object.defineProperty(globalThis,name,{value,configurable:true});
   let pauses=0,restarts=0;const control=new Controls({querySelectorAll:()=>[gas,left,brake,pulse]},{onPause:()=>pauses++,onRestart:()=>restarts++});
   const press=(button,id)=>send(button,'pointerdown',{pointerId:id});
+  send(gas,'pointerdown',{pointerId:21,button:2});assert.equal(control.read().gas,0);
+  send(pulse,'pointerdown',{pointerId:22,button:2});assert.equal(control.read().pulse,false);
+  assert.equal(pulse.dispatchEvent(new Event('contextmenu',{cancelable:true})),false);
   press(gas,1);press(left,2);assert.equal(control.read().gas,1);assert.equal(control.read().steer,-1);assert(gas.classList.contains('pressed'));assert(left.classList.contains('pressed'));
   send(win,'keydown',{code:'Space'});assert(control.read().boost);
   send(win,'blur');assert.deepEqual(control.read(),{steer:0,gas:0,brake:0,boost:false,pulse:false,fire:false,mine:false,oil:false});assert(!gas.classList.contains('pressed'));

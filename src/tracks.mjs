@@ -14,7 +14,20 @@ export function buildTrack(def){
  for(let i=0;i<n;i++)for(let j=0;j<18;j++)pts.push(sampleSpline(def.points[(i+n-1)%n],def.points[i],def.points[(i+1)%n],def.points[(i+2)%n],j/18));
  const seg=[],cum=[0];let length=0;
  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);seg.push({a,b,dx,dy,len,start:length});length+=len;cum.push(length)}
- return {...def,pts,seg,cum,length,worldWidth:1800,worldHeight:1000};
+ // One bounding box per half spline span. Keep segments in race order so
+ // ties still choose the first segment at corners and at the finish line.
+ const blocks=[],blockSize=9;
+ for(let start=0;start<seg.length;start+=blockSize){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  const end=Math.min(start+blockSize,seg.length);
+  for(let i=start;i<end;i++){
+   const {a,dx,dy}=seg[i];
+   minX=Math.min(minX,a[0],a[0]+dx);maxX=Math.max(maxX,a[0],a[0]+dx);
+   minY=Math.min(minY,a[1],a[1]+dy);maxY=Math.max(maxY,a[1],a[1]+dy);
+  }
+  blocks.push({start,end,minX,minY,maxX,maxY});
+ }
+ return {...def,pts,seg,blocks,cum,length,worldWidth:1800,worldHeight:1000};
 }
 export const TRACKS=defs.map(buildTrack);
 // The floodlit final uses a long starting straight and an off-centre return
@@ -33,7 +46,19 @@ export function positionAt(track,s,lateral=0){
  return {x:mix(g.a[0],g.b[0],t)-Math.sin(angle)*lateral,y:mix(g.a[1],g.b[1],t)+Math.cos(angle)*lateral,angle,s};
 }
 export function nearest(track,x,y){
- let best=null,d2=Infinity;
- for(const g of track.seg){const t=Math.max(0,Math.min(1,((x-g.a[0])*g.dx+(y-g.a[1])*g.dy)/(g.len*g.len))),px=g.a[0]+g.dx*t,py=g.a[1]+g.dy*t,dx=x-px,dy=y-py,q=dx*dx+dy*dy;if(q<d2){d2=q;best={x:px,y:py,s:g.start+t*g.len,angle:Math.atan2(g.dy,g.dx),distance:Math.sqrt(q),side:(g.dx*dy-g.dy*dx)/g.len}}}
- return best;
+ let best=null,d2=Infinity,u=0,px=0,py=0;
+ for(const block of track.blocks){
+  const bx=Math.max(0,block.minX-x,x-block.maxX),by=Math.max(0,block.minY-y,y-block.maxY);
+  // Distance to the box is a lower bound for every segment it encloses.
+  if(bx*bx+by*by>=d2)continue;
+  for(let i=block.start;i<block.end;i++){
+   const g=track.seg[i],ax=g.a[0],ay=g.a[1];
+   const t=Math.max(0,Math.min(1,((x-ax)*g.dx+(y-ay)*g.dy)/(g.len*g.len)));
+   const tx=ax+g.dx*t,ty=ay+g.dy*t,dx=x-tx,dy=y-ty,q=dx*dx+dy*dy;
+   if(q<d2){d2=q;best=g;u=t;px=tx;py=ty}
+  }
+ }
+ if(!best)return null;
+ return {x:px,y:py,s:best.start+u*best.len,angle:Math.atan2(best.dy,best.dx),
+         distance:Math.sqrt(d2),side:(best.dx*(y-py)-best.dy*(x-px))/best.len};
 }

@@ -413,7 +413,7 @@ export function drawRelief(c,scene,camera,seen,t,player=null){
    c.globalAlpha=alpha*(.48+.52*Math.min(1,Math.max(0,(d-12)/26)));
   }
   for(const v of m.points){
-   v.sx=v.u+camera.x*v.q;v.sy=v.v+camera.y*v.q;
+   v.sx=v.u+camera.x*v.q;v.sy=v.v+camera.y*v.q-.52*v.z*(1-v.q);
   }
   for(const f of m.faces){
    const v=f.v,a=v[0],b=v[1],d=v[2];

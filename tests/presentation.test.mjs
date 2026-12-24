@@ -11,7 +11,7 @@ test('the starting positions, tokens, puddles and pickups are visually distinct'
  for(const field of fields){
   const r=createRace(field,{arcade:true,contract:{id:'tokens'}});
   const all=[...r.pickups,...r.hazards,...r.contractTokens,...r.cars];
-  assert.equal(new Set(r.pickups.map(k=>k.type)).size,6);
+  assert.deepEqual(new Set(r.pickups.map(k=>k.type)),new Set(['cash','bigCash','repair','bigRepair','boost','ammo','pulse','hazard']));
   for(const [i,p] of all.entries())for(const other of all.slice(i+1)){
    assert.ok(Math.hypot(p.x-other.x,p.y-other.y)>40,field.name);
   }

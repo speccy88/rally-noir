@@ -63,80 +63,93 @@ function pressed(c,points,depth,face,edge,highlight){
  }
 }
 function bolt(c){
- pressed(c,[47,4,69,4,53,24,72,24,28,58,39,36,23,36],3,
-   grad(c,32,8,45,51,['#ffe357','#fff9bf','#ffdc27','#ff9906','#ffe96a']),'#a73b07','#fff5ae');
- shape(c,[33,34,48,7,65,7,49,11],'#fffdeb');
- shape(c,[48,26,68,26,34,52,53,32,43,32],'#ffae00');
- line(c,[30,33,45,33,34,51],'#fff8a2',2)
+ // A tarnished contact plate sits behind the raised, warm white flash.
+ oval(c,49,35,21,19,'#1c1921',ink,2.5);
+ oval(c,47,32,21,19,grad(c,31,15,53,52,['#857b66','#49454b','#20202d','#383440','#141420']),ink,1.4);
+ line(c,[28,27,32,21,36,18,41,16],'#b3a485',1.5);
+ line(c,[67,34,64,41,60,46],'#675549',1.3);
+ pressed(c,[47,6,66,5,51,25,70,23,30,56,40,36,24,38],3,
+  grad(c,42,4,51,55,['#fff4c0','#fffffb','#fffde3','#ffe099','#fffff0']),'#ad6323','#ffffe8');
+ shape(c,[29,35,48,8,63,7,48,12,38,32],'#ffffff');
+ shape(c,[47,28,66,26,35,50,56,30,43,32],'#ffffff');
+ line(c,[28,37,42,35,34,50],'#f6bf6c',1.7)
 }
 function wrench(c){
- at(c,47,31,.88,()=>{
-  c.scale(.94,.94);
-  // Open jaws, forged I-beam handle and recessed 6-point ring.
-  const outline=[-5,-12,-12,-18,-13,-27,-10,-34,-6,-36,-6,-23,0,-19,6,-23,6,-36,10,-34,13,-27,12,-18,5,-12,5,16,10,22,10,29,5,35,-5,35,-10,29,-10,22,-5,16];
-  pressed(c,outline,3,grad(c,-10,-30,6,30,['#ffffff','#c9d9e3','#777e91','#ffffff','#a2b8cc','#f2fcff']),'#3e485c','#fbfff8');
-  line(c,[-4,-12,-4,16],'#f7ffff',1.9);
-  rect(c,-2.6,-10,5.2,24,grad(c,-3,0,3,0,['#27374f','#6386a5','#354a68']),'#46536a',2,.7);
-  line(c,[3,-12,3,16],'#feffff',1.3);
-  shape(c,[-6,22,0,19,6,22,6,29,0,32,-6,29],ink,'#fcfdff',2);
-  line(c,[-5,25,-5,22,0,20,5,22,5,25],'#526075',2);
-  line(c,[-10,-30,-10,-21,-6,-17],'#ffffff',2)
+ at(c,47,31,.90,()=>{
+  c.scale(.96,.96);
+  // Drop-forged steel. The offset open jaw and box end catch opposite
+  // highlights, leaving the blue channel visible on the narrowest handle.
+  const outline=[-5,-12,-12,-17,-15,-24,-14,-31,-10,-35,-7,-36,-8,-25,-3,-21,4,-24,6,-35,11,-32,13,-27,12,-19,5,-12,5,15,11,21,11,29,5,35,-5,35,-11,29,-11,21,-5,15];
+  pressed(c,outline,3.2,grad(c,-11,-29,9,33,['#94bde2','#fcffff','#95b6e1','#eefaff','#6b98bf','#edfafa','#a1ccec']),'#25446d','#edfbff');
+  shape(c,[-13,-26,-12,-31,-9,-34,-10,-23,-3,-18,5,-22,7,-32,8,-23,6,-19,-3,-16,-11,-20],'#648bb7');
+  line(c,[-14,-27,-12,-32,-9,-34],'#ffffff',2.2);
+  line(c,[-3,-20,5,-23,6,-30],'#fffefa',2);
+  line(c,[-4,-11,-4,16],'#fcffff',2.3);
+  rect(c,-2.3,-11,5.6,25,grad(c,-2.3,0,3.3,0,['#1d426b','#6892bd','#345f92']),'#426c9b',2,.7);
+  line(c,[4,-12,4,16],'#e2f9ff',1.4);
+  line(c,[-10,22,-5,17,4,17,9,22],'#fffef6',2);
+  shape(c,[-6.5,22,0,18.5,6.5,22,6.5,29,0,32,-6.5,29],ink,'#fcfdff',2);
+  line(c,[-5.5,25,-5.5,22,0,20,5.5,22,5.5,25],'#41608e',2)
  })
 }
 function ammunition(c){
- at(c,48,32,.18,()=>{
-  for(const [x,dy] of [[-18,2],[18,0],[0,-5]]){
-   at(c,x,dy,0,()=>{
-    shape(c,[-6,-8,-6,-15,-4,-20,0,-24,4,-20,6,-15,6,-8],grad(c,-6,0,6,0,red),ink,2);
-    line(c,[-4,-13,-3,-18,0,-21],'#ffbe77',1.5);
-    shape(c,[-8,21,-8,-6,-6,-11,6,-11,8,-6,8,21],grad(c,-8,0,8,0,gold),ink,2);
-    rect(c,-8,19,16,4,grad(c,-8,0,8,0,gold),ink,1,1.6);
-    line(c,[-5,-6,-5,16],'#fff5bd',1.4);
-    line(c,[-6,-9,6,-9],'#ffdf60',1.3);
-    line(c,[-7,17,7,17],'#743501',1.8)
-   })
-  }
-  rect(c,-27,4,54,10,'#614033',ink,1.5);
-  for(const x of [-18,0,18]){
-   rect(c,x-8,3,16,12,grad(c,x-8,0,x+8,0,['#72120e','#ff672b','#ee3318','#7b120d']),ink,1);
-   line(c,[x-6,5,x+6,5],'#ffab57',1);rivet(c,x,9,1.8)
-  }
- })
-}
-function banknotes(c){
- at(c,48,30,-.245,()=>{
-  // Worn green paper, stacked edges, bank seals, a gold paper band.
-  for(let i=2;i>=0;i--){
-   const y=6*i-5;
-   shape(c,[-31,y+13,31,y+13,31,y+18,-31,y+18],grad(c,-31,0,31,0,['#598855','#c2efad','#6cb454','#44743a']),ink,2);
-   line(c,[-29,y+15,30,y+15],'#cbf3b6',1.2)
-  }
-  rect(c,-31,-19,62,30,'#abff8a',ink,1,2.5);
-  rect(c,-27,-16,54,23,'#159546','#195d24',.8);
-  rect(c,-24,-13,48,17,'#7bef69','#b5ffae',.8,.9);
-  for(const x of [-22,22]){
-   oval(c,x,-5,4.5,5,'#18803b','#d6ff9e',1.5);
-   for(const y of [-13,4])oval(c,x,y,2,2,'#206528')
-  }
-  oval(c,-6,-5,9,10,'#17682b','#c2ff9f',1.4);
-  oval(c,-6,-7,3,4,'#92dc70');oval(c,-6,-1,5,2.4,'#92dc70');
-  shape(c,[3,-19,15,-19,14,11,14,25,2,25,2,11],grad(c,3,-18,3,25,['#fff4a6','#fffef0','#ffdb55','#b9851a','#eab837']),'#583d0e',1.1);
-  line(c,[3,11,14,11],'#906817',1.5);line(c,[6,-18,5,9],'#f7b82c',2)
- })
-}
-function plasma(c){
- const g=c.createRadialGradient(42,21,1,48,31,24);
- ['#ffffff','#6affff','#1382ef','#0b175d','#3cb1fa'].forEach((k,i)=>g.addColorStop(i*.25,k));
- oval(c,48,31,23,23,g,ink,3);
- oval(c,48,31,21,21,null,'#bcf6ff',1.6);
- for(const s of [-1,1]){
-  const edge=[48+s*19,10,48+s*29,14,48+s*35,27,48+s*33,41,48+s*23,51,48+s*18,50,48+s*26,36,48+s*25,22];
-  pressed(c,edge,2,grad(c,0,12,0,51,metal),'#222339','#a2e7ff');
-  rivet(c,48+s*30,28,2);
-  line(c,[48+s*36,18,48+s*40,29,48+s*38,42],'#22f3ff',2.7)
+ // Three red cases and yellow brass tips in a fan. The tips stay well
+ // apart when reduced to the road sprites' native on-screen size.
+ for(const [x,y,a] of [[32,36,-.47],[64,36,.47],[48,29,0]]){
+  at(c,x,y,a,()=>{
+   const brass=grad(c,-7,0,7,0,['#a74309','#ffb31b','#fffab4','#ffcb20','#ee8200','#8d3008']);
+   const lacquer=grad(c,-8.5,0,8.5,0,['#671121','#f62517','#ff904b','#fa3718','#bd1225','#5d1225']);
+   shape(c,[-6.5,-5,-6.5,-13,-5.5,-18,-2.5,-23,0,-25,3,-23,5.5,-18,6.5,-13,6.5,-5],brass,ink,2.4);
+   shape(c,[-4,-12,-4,-17,-1,-22,-1,-13],'#fffddb');
+   shape(c,[-8.5,-6,-7,-10,7,-10,8.5,-6,8.5,20,-8.5,20],lacquer,ink,2);
+   rect(c,-8,-10,16,4.3,brass,ink,.8,1.6);
+   line(c,[-6,-3,-6,15],'#ff9c57',1.5);
+   line(c,[-3,-2,-3,7],'#ffd6a6',1.6);
+   rect(c,-8.5,13,17,7,brass,ink,.7,1.7);
+   rect(c,-9,20,18,4,brass,ink,1,1.7);
+   line(c,[-6,14,6,14],'#ffed7a',1)
+  })
  }
- for(const w of [7,3])line(c,[22,32,36,32,41,39,47,17,53,44,59,31,74,31],w===7?'#0651a5':'#faffff',w);
- shine(c,47,21,10,'#99ffffcc')
+}
+// A freestanding die-cut dollar sign. The two thin bars are continuous
+// through the openings of the S, with copper sides and a polished gold face.
+function dollar(c){
+ const path=[63,12,69,20,60,23,55,18,43,17,37,20,37,24,44,26,57,28,65,32,68,38,66,46,59,51,43,53,31,49,26,42,35,38,40,43,53,44,58,41,58,37,49,35,37,33,30,30,27,24,28,17,35,12,44,10,56,10];
+ const edge='#3d1708';
+ const face=grad(c,34,9,40,54,['#fff9bc','#ffdb5c','#fffbac','#ea8c15','#fff27c','#ffb42b','#bc570c']);
+ at(c,2.4,4,0,()=>{
+  for(const x of [41,51])rect(c,x,3,5,54,'#94400d',ink,0,3);
+  shape(c,path,'#82350e',ink,4);
+ });
+ for(const x of [41,51]){
+  rect(c,x,3,5,54,'#ffcb4f',edge,0,2);
+  line(c,[x+1,3,x+1,55],'#fff7ba',1.5)
+ }
+ shape(c,path,face,edge,1.8);
+ line(c,[29,23,30,18,36,13,45,11,56,11,62,13],'#fffce1',2.4);
+ line(c,[37,27,57,30,64,33],'#fff48d',1.6);
+ line(c,[29,42,35,40,40,45,53,46,59,42],'#fff7a8',1.6);
+ for(const x of [42,52])for(const [a,b] of [[10,16],[28,34],[45,51]]){
+  line(c,[x,a,x,b],'#ffe790',1.25);
+  line(c,[x+3,a,x+3,b],'#a8571469',1.5)
+ }
+}
+// Electric coil, exposed copper windings and two porcelain insulators.
+function plasma(c){
+ at(c,48,32,-.31,()=>{
+  rect(c,-27,-14,54,32,'#172432',ink,8,3);
+  rect(c,-25,-13,50,26,grad(c,0,-13,0,13,['#008aa8','#d9ffff','#4df5ff','#057cb7','#06336d']),ink,6,2);
+  for(const s of [-1,1]){
+   rect(c,s*33-6,-10,12,20,grad(c,0,-10,0,10,metal),ink,2,2);
+   rect(c,s*26-4,-20,8,40,grad(c,0,-20,0,20,metal),ink,3,2);
+   line(c,[s*26,-15,s*26,-7],ivory,2)
+  }
+  for(let x=-17;x<=18;x+=7){
+   line(c,[x+3,-14,x,-16,x-3,-11,x-2,10,x+1,15,x+4,14],'#2b1319',6);
+   line(c,[x+3,-14,x,-16,x-3,-11,x-2,10,x+1,15,x+4,14],grad(c,0,-16,0,15,['#dc6722','#fff0a5','#ef9426','#962d0d']),3.8)
+  }
+  for(const w of [5,2.5])line(c,[-29,-17,-15,-24,-15,-19,-4,-25,6,-20,20,-24,28,-15],w===5?'#017fce':'#d8ffff',w)
+ })
 }
 function trophy(c){
  for(const side of [-1,1]){
@@ -152,14 +165,28 @@ function trophy(c){
  line(c,[32,15,35,26,40,32],'#fff4ba',2.5);
  shape(c,[48,14,51,20,58,20,53,24,54,31,48,27,42,31,43,24,38,20,45,20],'#ca3112','#fff49a',1.3)
 }
-function cone(c){
- pressed(c,[13,45,42,33,79,42,55,57],3,grad(c,30,33,55,54,black),'#2c2024','#a0a6ab');
- oval(c,48,44,23,6,'#a62406',ink,2);
- shape(c,[28,44,43,6,53,6,68,44,57,48,38,48],grad(c,30,0,67,0,['#ff640e','#ffc33a','#ff5a12','#a21607','#ed4813']),ink,2.5);
- for(const [y,w] of [[14,8],[30,14]]){
-  shape(c,[48-w,y,48,y+1,48+w,y,51+w,y+7,48,y+10,45-w,y+7],grad(c,35,0,60,0,['#c6c8c9','#ffffff','#fffcea','#a3afc2']))
+function toadstool(c){
+ // Uneven, tilted fly agaric. Dark radial gills, a crooked stem, torn veil
+ // and scattered scales make it recognisable in the top-down race view.
+ const stem=[41,25,56,25,52,37,53,43,60,50,61,55,58,59,49,60,40,57,38,53,43,44,44,37];
+ const cap=[16,33,20,24,27,16,38,8,51,4,62,5,71,10,76,17,81,23,79,26,69,29,52,31,38,36,27,41,20,40];
+ const rim=[17,34,27,25,45,20,65,16,79,23,77,29,68,34,54,39,36,42,24,42,18,40];
+ shape(c,rim,grad(c,44,20,52,42,['#351543','#bc5487','#7c4686','#302858','#171c3e']),ink,2.3);
+ for(const [x,y] of [[22,40],[29,41],[36,41],[58,36],[65,34],[71,31],[75,28]]){
+  line(c,[48,25,x,y],'#221c45',2.5);line(c,[48,25,x+1.5,y-.7],'#b888b9',1.1)
  }
- oval(c,48,7,5.7,2.4,'#842004','#ffb034');line(c,[33,42,45,10],'#fff0c587',2.6)
+ shape(c,stem,grad(c,40,41,56,41,['#757bd0','#f6e3d2','#fff3d1','#bba9df','#7970ba','#3e3d77']),ink,2.4);
+ line(c,[47,39,46,46,43,53,48,56],'#fff6d3',1.9);
+ shape(c,[43,31,56,30,55,35,61,38,54,38,51,42,47,40,40,42,43,37],
+  grad(c,47,31,49,41,['#422752','#7f599d','#edd1e0','#8271b5']),'#211c46',1.4);
+ const crimson=grad(c,36,7,52,36,['#ffb13f','#ff5b22','#f12c18','#cc0d21','#890927','#421446']);
+ shape(c,cap,crimson,ink,2.6);
+ shape(c,[18,34,22,25,30,16,41,9,54,6,64,7,55,7,43,12,33,19,26,29],'#ff9935');
+ shape(c,[78,22,70,22,56,27,39,29,23,38,36,36,53,30,68,28,78,25],'#73182e');
+ line(c,[20,37,28,37,38,32,53,29,66,28,78,24],'#ff5337',1.5);
+ for(const [x,y,w,h] of [[26,29,3,2],[39,17,5,2.6],[53,10,3.3,1.6],[56,22,4.7,2.4],[68,15,3,2.2],[34,29,2.2,1.5],[47,23,1.5,1.2],[71,22,2.1,1.4]]){
+  at(c,x,y,-.34,()=>{oval(c,.5,1.1,w+.2,h,'#93182b');oval(c,0,0,w,h,'#ffebc7');oval(c,-w*.2,-h*.39,w*.63,h*.62,'#fffde7')})
+ }
 }
 function mine(c){
  for(let j=0;j<3;j++){
@@ -393,15 +420,32 @@ function plating(c){
 // Coordinates specify the maximum width of each sprite in world units,
 // pickup shadow size and the specular highlight on the workshop drawing.
 const items={
- boost:[bolt,35,7,50,7],repair:[wrench,37,9,67,14],ammo:[ammunition,34,10,34,25],
- cash:[banknotes,37,12,22,22],pulse:[plasma,32,9,40,20],token:[trophy,38,9,31,8],
- hazard:[cone,34,10],slick:[oilPatch,46,0],mines:[mine,33,12],
+ boost:[bolt,36,8,56,10],repair:[wrench,37,9,67,14],ammo:[ammunition,34,10,46,12],
+ cash:[dollar,36,8,38,12],pulse:[plasma,33,11,36,14],token:[trophy,38,9,31,8],
+ hazard:[toadstool,35,8],slick:[oilPatch,46,0],mines:[mine,33,12],
  cell:[battery,34,10,28,8],shield:[shield,36,10,29,11],kit:[medkit,36,12,21,23],
  spikes:[bumper,36,13,67,19],oil:[oilCan,36,12,24,9],rocket:[rocket,36,12,57,12],
  sabotage:[cutters,36,12,46,13],
  engine:[engine,35,12,37,6],tires:[wheel,35,10,51,14],
  handling:[suspension,35,11,63,19],armor:[plating,35,12,33,11]
 };
+// Keep a fixed 96x64 texture for both sizes. Scale in world coordinates so
+// the large variants never clip in the atlas and keep their own glints.
+const large={bigCash:'cash',bigRepair:'repair'};
+for(const [id,regular] of Object.entries(large)){
+ const [illustration,width,radius,x,y]=items[regular];
+ items[id]=[c=>{
+  illustration(c);
+  glint(c,regular==='cash'?72:77,regular==='cash'?39:20,.95);
+  glint(c,regular==='cash'?25:17,regular==='cash'?18:35,.75)
+ },width*1.4,radius*1.4,x,y]
+}
+// The GPU atlas and the 2D fallback share the same unframed cut-outs.
+export const trackArt=Object.freeze(Object.fromEntries(['boost','repair','ammo','cash','pulse','token','hazard','slick','mines','bigCash','bigRepair'].map(id=>{
+ const [,width,radius,x,y]=items[id];
+ return [id,{width,radius,x,y}];
+})));
+export function drawCutout(c,id){stamp(c,id)}
 const sprites=new Map();
 function stamp(c,id){
  let img=sprites.get(id);
@@ -446,19 +490,24 @@ function draw(c,id,t){
 export function drawItemIcon(canvas,id,t=0){
  const c=canvas.getContext('2d');
  c.save();c.setTransform(canvas.width/96,0,0,canvas.height/64,0,0);c.clearRect(0,0,96,64);
+ // Guide cells have one fixed size. Reserve the full cell for large prizes.
+ if(id==='cash'||id==='repair'){
+  c.translate(48,32);c.scale(1/1.4,1/1.4);c.translate(-48,-32)
+ }
  draw(c,id==='mine'?'mines':id,t);c.restore()
 }
 export function drawPickup(c,p,t=0){
  const id=p.type??'token',spec=items[id];if(!spec)return;
  const clock=t+(p.id??0)*.23;
  const float=id==='hazard'?0:1+.85*Math.sin(clock*4);
- const k=spec[1]/96;
+ const kind=large[id]??id,k=spec[1]/96;
  c.save();c.translate(p.x,p.y);
- oval(c,1,7,spec[2]-.46*float,2.8,'#100c158a');
+ oval(c,2,large[id]?11.5:8.5,spec[2]-.46*float,large[id]?3.5:2.7,'#100c15a6');
  c.translate(0,-float);
  if(id==='pulse')shine(c,0,0,18,'#2cc8ff88');
  if(id==='boost'||id==='token')shine(c,0,0,16,'#ffd23670');
- if(id==='cash'||id==='repair')c.rotate(.08*Math.sin(clock*3.2));
+ if(kind==='cash')c.scale(.94+.06*Math.cos(clock*4),1);
+ if(kind==='repair'||id==='ammo')c.rotate(.075*Math.sin(clock*3.2));
  c.scale(k,k);c.translate(-48,-32);
  draw(c,id,clock);c.restore()
 }

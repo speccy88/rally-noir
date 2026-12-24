@@ -9,7 +9,7 @@ function results(state,board,rank=1,options={}){
 }
 test('exact 20 drivers, rotating three disjoint four-driver boards and player rank20',()=>{
  const s=fresh();assert.equal(standings(s.league).length,20);assert.equal(playerRank(s.league),20);const b=boards(s);
- assert.equal(b.length,3);assert(b.every(x=>x.drivers.length===4));assert.equal(new Set(b.flatMap(x=>x.drivers.map(d=>d.id))).size,12);assert.deepEqual(b.map(x=>x.enabled),[true,false,false]);assert.deepEqual(b,boards(s));
+ assert.equal(b.length,3);assert(b.every(x=>x.drivers.length===4));assert.equal(new Set(b.flatMap(x=>x.drivers.map(d=>d.id))).size,12);assert(b.every(x=>x.enabled));assert.deepEqual(b.map(x=>x.recommended),[true,false,false]);assert.deepEqual(b,boards(s));
  s.league.round++;assert.notEqual(boards(s)[0].track.id,b[0].track.id);
 });
 test('actual selected field points + offscreen sim points are awarded once and rank is reachable',()=>{
@@ -24,14 +24,14 @@ test('v1 migration preserves cash, cars, condition and old trophies; independent
  const b=boards(s)[0];settleLeague(s,results(s,b),{board:b,schedule:boards(s)});const storage={v:null,getItem(){return this.v},setItem(k,v){this.v=v}};assert(saveCareer(s,storage));const restored=loadCareer(storage);assert.equal(restored.league.points,s.league.points);assert.deepEqual(restored.league.rivals,s.league.rivals)
 });
 test('six-car economy, vehicle-specific upgrade caps, partial repairs, recovery and consumables',()=>{
- const s=fresh();assert.equal(CARS.length,6);assert.equal(upgradeLimit(s,'engine'),2);s.cash=50000;assert(buyCar(s,'spectre'));assert.equal(upgradeLimit(s,'engine'),4);
+ const s=fresh();assert.equal(CARS.length,6);assert.equal(upgradeLimit(s,'engine'),1);s.cash=50000;assert(buyCar(s,'spectre'));assert.equal(upgradeLimit(s,'engine'),4);
  assert(buyUpgrade(s,'engine'));s.garage.spectre.damage=30;assert(partialRepair(s));assert.equal(s.garage.spectre.damage,10);
  assert(sellValue(s,'spectre')>0);assert(tradeIn(s,'spectre'));assert.equal(s.selected,'marten');assert(marketBuy(s,MARKET[0].id));assert(!marketBuy(s,MARKET[0].id));assert(marketBuy(s,MARKET[1].id));
- s.cash=0;s.garage.marten.damage=100;assert(emergencyRepair(s));assert.equal(s.garage.marten.damage,65);assert(sponsorAdvance(s));assert.equal(s.cash,750);assert(!sponsorAdvance(s));
+ s.cash=0;s.garage.marten.damage=100;assert(emergencyRepair(s));assert.equal(s.garage.marten.damage,65);assert(!sponsorAdvance(s));s.cash=2200;assert(buyCar(s,'viper'));assert(sponsorAdvance(s));assert.equal(s.cash,750);assert(!sponsorAdvance(s));
 });
 test('sponsor markers and arcade impulse use real world-positioned collision, not scripted rewards',()=>{
  const s=fresh(),board=boards(s)[0];let r=createRace(board.track,{mode:'league',opponents:board.drivers.slice(0,3),arcade:true,contract:{id:'tokens'},market:'cell'});assert.equal(r.cars.length,4);assert.equal(r.contractTokens.length,3);assert.equal(r.player.boostCapacity,145);
- r.countdown=0;const token=r.contractTokens[0];r.player.x=token.x;r.player.y=token.y;const rival=r.cars[1];rival.x=r.player.x+40;rival.y=r.player.y;const before=rival.damage;step(r,{pulse:true},1/120);assert.equal(r.contractCollected,1);assert(r.player.pulseCharges<3);assert(rival.damage>before);
+ r.countdown=0;r.elapsed=2;const token=r.contractTokens[0];r.player.x=token.x;r.player.y=token.y;const rival=r.cars[1];rival.x=r.player.x+40;rival.y=r.player.y;const before=rival.damage;step(r,{pulse:true},1/120);assert.equal(r.contractCollected,1);assert(r.player.pulseCharges<3);assert(rival.damage>before);
  // Award only when the actual contract completion criterion was met.
  const b=boards(s)[0];b.sponsor={id:'tokens',reward:300};const done=results(s,b,1,{tokens:2});assert.equal(settleLeague(s,done,{board:b,sponsor:true,startDamage:0}).sponsor,0);
  const b2=boards(s)[0];b2.sponsor={id:'tokens',reward:300};assert.equal(settleLeague(s,results(s,b2,1,{tokens:3}),{board:b2,sponsor:true,startDamage:0}).sponsor,300)
@@ -104,9 +104,9 @@ test('category laps, points and finishing prizes agree for both rotations',()=>{
   const schedule=boards(s);
   assert.deepEqual(schedule.map(b=>b.tier.laps),[4,5,6]);
   assert.deepEqual(schedule.map(b=>b.track.laps),[4,5,6]);
-  assert.deepEqual(schedule.map(b=>b.tier.points),[[3,2,1,0],[5,3,1,0],[10,7,4,0]]);
+  assert.deepEqual(schedule.map(b=>b.tier.points),[[3,2,1,0],[5,3,1,0],[8,7,4,0]]);
   assert.deepEqual(schedule.map(b=>[1,2,3,4].map(rank=>tierPrize(b.tier,rank))),
-   [[750,375,94,0],[3000,1500,375,0],[12000,6000,1500,0]]);
+   [[750,375,188,0],[3000,1500,375,0],[12000,6000,1500,0]]);
   for(const board of schedule)for(const rank of [1,2,3,4]){
    const state=structuredClone(s),race=results(state,board,rank);
    const res=settleLeague(state,race,{board,schedule});
@@ -173,4 +173,33 @@ test('final settles bonuses and due payments, leaving regular drivers and scores
  assert.deepEqual([res.amount,res.pickupBonus,res.debtPaid,res.points],[12150,150,1000,0]);
  assert.equal(s.cash,cash+12150-1000);assert.equal(s.league.debt,0);
  assert.deepEqual(s.league.rivals,rivals);assert.equal(s.league.points,999);assert.deepEqual(res.other,[]);
+});
+test('manual economics, optional exchange and early or scheduled settlement of a loan',async()=>{
+ const {tradeValue,exchange}=await import('../src/career.mjs');
+ const {repayAdvance}=await import('../src/league.mjs');
+ const s=fresh();assert.equal(s.cash,495);assert.equal(sponsorAdvance(s),false);
+ assert(buyUpgrade(s,'tires'));assert.equal(tradeValue(s),120);assert.equal(s.cash,15);
+ const old=structuredClone(s);assert.equal(exchange(s,'viper'),false);assert.deepEqual(s,old);
+ s.cash=2080;assert(exchange(s,'viper'));assert.equal(s.cash,0);assert.equal(s.selected,'viper');
+ assert.equal(tradeValue(s),550);assert(sponsorAdvance(s));assert.equal(s.league.debtDue,3);
+ assert(!repayAdvance(s));s.cash+=250;assert(repayAdvance(s));assert.equal(s.cash,0);
+ assert(sponsorAdvance(s));for(let n=1;n<=3;n++){
+  const board=boards(s)[0],r=results(s,board);
+  const res=settleLeague(s,r,{board});
+  assert.equal(res.debtPaid,n===3?1000:0);assert.equal(res.groups.you,'bronze');
+  assert(res.other.every(d=>d.rows.length===4&&d.rows[3].prize===0))
+ }
+ assert.equal(s.league.debt,0);assert.equal(s.league.debtDue,null);
+});
+test('off-podium cash does not settle and knockout wins do not invent a race record',()=>{
+ const s=fresh(),board=boards(s)[0],r=results(s,board,4);r.player.combat={cash:150};
+ assert.equal(settleLeague(s,r,{board}).amount,0);
+ const win=results(s,board);win.endReason='elimination';win.player.finish=8;
+ const old=s.best[board.track.id];
+ assert.equal(settleLeague(s,win,{board}).prize,750);assert.equal(s.best[board.track.id],old)
+});
+test('old performance upgrades stay purchased when new limits are lower',()=>{
+ const s=fresh();s.garage.marten.upgrades.engine=2;
+ const save=validateCareer(s);assert.equal(upgradeLimit(save,'engine'),2);
+ assert.equal(save.garage.marten.upgrades.engine,2);save.cash=10000;assert(!buyUpgrade(save,'engine'));
 });

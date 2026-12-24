@@ -22,12 +22,12 @@ test('rotating grid preserves player controls and order on a tied row',()=>{
   assert.equal(race.player.ai,false);assert.equal(new Set(race.cars.map(c=>c.x)).size,4)
  }
 });
-test('timed laps start after green, are distinct and stop at the line before post-finish',()=>{
+test('timed laps start after green, are distinct and stop on the finish step',()=>{
  const r=createRace(TRACKS[0],{mode:'time-trial',laps:2}),p=r.player;p.ai=true;
  for(let i=0;i<60*120&&!r.ended;i++)step(r,{},1/120);
  assert(p.finish&&r.ended);assert.equal(p.splits.length,2);assert(p.splits.every(s=>s>9));
  assert.equal(p.bestLap,Math.min(...p.splits));assert(Math.abs(p.splits[0]+p.splits[1]-p.finish)<.00001);
- assert(r.elapsed-p.finish>=1.5);assert.equal(r.results[0].time,p.finish);
+ assert(r.elapsed>=p.finish&&r.elapsed-p.finish<=1/120);assert.equal(r.results[0].time,p.finish);
  assert.equal(formatTime(59.999),'1:00.00')
 });
 test('pickup feedback reports actual repair and coins once per collection',()=>{
@@ -36,4 +36,13 @@ test('pickup feedback reports actual repair and coins once per collection',()=>{
  for(let i=0;i<5;i++)step(race,{},1/120);
  assert.equal(p.damage,0);assert.equal(p.combat.cash,50);assert.deepEqual(race.events.map(e=>e.label),['−1 %','+50 $']);
  for(let i=0;i<120;i++)step(race,{},1/120);assert.equal(race.events.length,0)
+});
+test('large pickups grant 150 and up to 25 points and mushrooms induce a skid',()=>{
+ for(const damage of [14,41]){
+  const r=createRace(TRACKS[0],{arcade:true,damage,opponents:[]});r.countdown=0;
+  const p=r.player;r.hazards=[];r.pickups=['bigCash','bigRepair','hazard'].map((type,id)=>({type,id,x:p.x,y:p.y,active:true}));
+  step(r,{},1/120);
+  assert.equal(p.damage,Math.max(0,damage-25));assert.equal(p.combat.cash,150);
+  assert(p.slip>.9);assert.deepEqual(r.events.map(e=>e.label),['+150 $','−'+Math.min(25,damage)+' %','GLISSADE'])
+ }
 });

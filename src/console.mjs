@@ -9,6 +9,27 @@ function tag(name,cls,txt){
  if(txt!=null)node.textContent=txt;
  return node
 }
+// Image Gen atlas is confined to workshop and market. Track and guide
+// graphics share the same cutouts, even when the subject also has shop art.
+const equipment=['engine','tires','handling','armor','mines','spikes','rocket','sabotage',
+ 'cell','shield','kit','oil','ammo','wrench','finish','advance'];
+let partSheet;
+export function equipmentArt(id){
+ const tile=equipment.indexOf(id);
+ if(tile<0)return itemGraphic(id);
+ const canvas=tag('canvas','object equipment');canvas.width=160;canvas.height=108;
+ canvas.setAttribute('aria-hidden','true');
+ if(!partSheet){partSheet=new Image();partSheet.src='./assets/atelier.webp'}
+ const draw=()=>{
+  const c=canvas.getContext('2d'),col=tile%4,row=Math.floor(tile/4);
+  const x=[0,317,628,932,1254],y=[0,321,609,931,1254];
+  const w=x[col+1]-x[col],h=y[row+1]-y[row],k=110/Math.max(w,h);
+  c.imageSmoothingQuality='high';
+  c.drawImage(partSheet,x[col],y[row],w,h,80-w*k/2,54-h*k/2,w*k,h*k)
+ };
+ if(partSheet.naturalWidth)draw();else partSheet.addEventListener('load',draw,{once:true});
+ return canvas
+}
 export function itemGraphic(id){
  const canvas=tag('canvas','object');canvas.width=96;canvas.height=64;
  canvas.setAttribute('aria-hidden','true');drawItemIcon(canvas,id);
@@ -40,20 +61,21 @@ export function turntable(target,car,paint){
 }
 export function buildGuides(){
  const objects=[
-  ['boost','Turbo','+45 de réserve'],['repair','Réparation','−2 à 5 % de dégâts'],
-  ['ammo','Munitions','+24 tirs'],['cash','Argent','+50 $ à l’arrivée en ligue'],
+  ['boost','Turbo','+45 de réserve'],['ammo','Munitions','+24 tirs'],
+  ['cash','Argent','+50 $ sur le podium'],['repair','Clé','Répare de 2 à 5 points'],
+  ['hazard','Champignon','Ralentit et fait glisser'],
+  ['bigCash','Gros lot','+150 $ sur le podium'],['bigRepair','Grande clé','Répare 25 points'],
   ['pulse','Onde','+1 charge'],['token','Balise','Contrat du sponsor'],
-  ['hazard','Cône','Ralentit et fait glisser'],['mines','Piège','Inflige des dégâts'],
-  ['slick','Huile','Perte d’adhérence']
+  ['mines','Mine','Inflige des dégâts'],['slick','Huile','Perte d’adhérence']
  ];
  for(const list of document.querySelectorAll('.guide')){
   for(const [id,title,detail] of objects){
-   const row=tag('div'),info=tag('div');info.append(tag('b','',title),tag('small','',detail));
+   const row=tag('div',id.startsWith('big')?'rare':''),info=tag('div');info.append(tag('b','',title),tag('small','',detail));
    row.append(itemGraphic(id),info);list.append(row)
   }
  }
 }
-export function finishBoard(race,before,after,portrait,name,balance){
+export function finishBoard(race,before,after,portrait,name,balance,groups={}){
  const ranking=$('round-ranks'),rows=$('result-rows'),net=$('net');
  const isLeague=!!before;
  ranking.replaceChildren();rows.replaceChildren();net.replaceChildren();
@@ -66,7 +88,7 @@ export function finishBoard(race,before,after,portrait,name,balance){
    const line=tag('div','rankline'+(d.id==='you'?' own':''));
    const gain=d.points-oldPoints.get(d.id);
    line.append(tag('span','',d.rank),tag('b','',d.id==='you'?name:d.name),
-               tag('b','',d.points),tag('span',gain?'gain':'',gain?'+'+gain:''));
+               tag('b','',d.points),tag('span',gain?'gain tier-'+groups[d.id]:'',gain?'+'+gain:''));
    ranking.append(line)
   }
  }
@@ -77,7 +99,7 @@ export function finishBoard(race,before,after,portrait,name,balance){
   const info=tag('div');
   const id=entry.id===0?'you':entry.leagueId;
   const place=after?.find(d=>d.id===id);
-  const time=entry.wrecked?'Hors course':entry.time==null?'Non terminé':formatTime(entry.time);
+  const time=entry.wrecked?'Hors course':race.endReason==='elimination'&&entry.id===0?'Élimination':entry.time==null?'Non terminé':formatTime(entry.time);
   info.append(tag('b','',entry.name),tag('span','',time),tag('small','',place?'Ligue #'+place.rank:car.spec.name));
   row.append(tag('strong','',entry.rank),portrait({id:id??'r'+(entry.id+8)}),info,model(car.spec.id,car.color));
   rows.append(row)
