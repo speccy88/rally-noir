@@ -1,14 +1,21 @@
 import {CARS,UPGRADES} from './sim.mjs';
-import {TRACKS} from './tracks.mjs';
-import {freshLeague,validateLeague} from './league.mjs';
+import {TRACKS,RING} from './tracks.mjs';
+import {freshLeague,validateLeague,rankedFinals,recordLap} from './league.mjs';
 export const KEY='rally-noir-career-v1';
-export const fresh=()=>({version:2,cash:850,owned:['marten'],selected:'marten',garage:{marten:{damage:0,upgrades:{}}},completed:{},best:{},races:0,wins:0,league:freshLeague()});
+const allTracks=[...TRACKS,RING];
+const validTime=n=>Number.isFinite(n)&&n>0&&n<=600;
+function validLaps(records){
+ return Object.fromEntries(allTracks.filter(t=>validTime(records?.[t.id])).map(t=>[t.id,records[t.id]]));
+}
+// Passing the prior career starts another championship while retaining
+// device records. With no argument a brand-new profile is created.
+export const fresh=previous=>({version:2,cash:850,owned:['marten'],selected:'marten',garage:{marten:{damage:0,upgrades:{}}},completed:{},best:{},lapRecords:validLaps(previous?.lapRecords),hallOfFame:rankedFinals(previous?.hallOfFame),races:0,wins:0,league:freshLeague()});
 const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
 export function validateCareer(x){
  if(!x||![1,2].includes(x.version)||!int(x.cash,0,99999999)||!Array.isArray(x.owned)||!x.owned.includes('marten')||!x.owned.includes(x.selected)||new Set(x.owned).size!==x.owned.length||!int(x.races,0,999999)||!int(x.wins,0,x.races))return fresh();
- const s=fresh();s.league=x.version===2?validateLeague(x.league):freshLeague();s.cash=x.cash;s.races=x.races;s.wins=x.wins;s.owned=x.owned.filter(id=>CARS.some(c=>c.id===id));s.selected=s.owned.includes(x.selected)?x.selected:'marten';s.garage={};
+ const s=fresh(x);s.league=x.version===2?validateLeague(x.league):freshLeague();s.cash=x.cash;s.races=x.races;s.wins=x.wins;s.owned=x.owned.filter(id=>CARS.some(c=>c.id===id));s.selected=s.owned.includes(x.selected)?x.selected:'marten';s.garage={};
  for(const id of s.owned){const g=x.garage?.[id];s.garage[id]={damage:Number.isFinite(g?.damage)?Math.max(0,Math.min(g.damage,100)):0,upgrades:Object.fromEntries(UPGRADES.map(u=>[u.id,int(g?.upgrades?.[u.id],0,4)?g.upgrades[u.id]:0]))}}
- for(const t of TRACKS){if(int(x.completed?.[t.id],1,6))s.completed[t.id]=x.completed[t.id];if(Number.isFinite(x.best?.[t.id])&&x.best[t.id]>0&&x.best[t.id]<=600)s.best[t.id]=x.best[t.id]}
+ for(const t of allTracks){if(int(x.completed?.[t.id],1,t===RING?2:6))s.completed[t.id]=x.completed[t.id];if(validTime(x.best?.[t.id]))s.best[t.id]=x.best[t.id]}
  return s;
 }
 export function loadCareer(storage=globalThis.localStorage){try{return validateCareer(JSON.parse(storage.getItem(KEY)))}catch{return fresh()}}
@@ -25,6 +32,7 @@ export function raceReward(track,rank,finished){return finished?Math.round(track
 export function settleRace(state,race){
  if(!race.ended||race.settled)return null;race.settled=true;
  const rank=race.rank,finished=race.player.finish!==null,amount=race.mode==='career'?raceReward(race.track,rank,finished):0;
+ if(finished)recordLap(state,race);
  if(race.mode==='career'){
   state.cash+=amount;state.races++;if(rank===1&&finished)state.wins++;
   state.garage[state.selected].damage=Math.round(race.player.damage);

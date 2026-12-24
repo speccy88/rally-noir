@@ -14,7 +14,7 @@ Servez `dist/` avec un serveur web statique HTTPS ou localhost. Aucune dépendan
 - **Course libre** : tous les circuits, cinq rivaux, sans modifier la carrière.
 - **Contre-la-montre** : seul, deux tours, sans modifier la carrière.
 - Trois niveaux de difficulté; Découverte pour apprendre la trajectoire. Mode arcade facultatif : impulsion d’énergie fictive, bouclier, bonus turbo/soins/énergie et zones glissantes (aucune arme réelle).
-- Clavier : WASD/flèches, Espace/Maj turbo, F impulsion (arcade), P/Échap pause, R recommencer.
+- Clavier : WASD/flèches, Espace/Maj turbo, F tir, G piège, H huile et Q impulsion (arcade), P/Échap pause, R recommencer.
 - Tactile : boutons de direction et pédales indépendants, plusieurs doigts simultanément, option accélération automatique. Manette : stick gauche, gâchettes accélération/frein, bouton X turbo, Y impulsion (arcade) (mappage standard).
 - Les crédits, voitures, réparations, résultats et réglages sont locaux. Le mode hors ligne met en cache la version de l'app et les images après le premier chargement; l'installation dépend du navigateur. Sur iOS, utiliser Ajouter à l'écran d'accueil.
 
@@ -57,7 +57,7 @@ sons ou logique propriétaire.
 - `___36068h.c`, `___36358h.c`, `___36718h.c`, `___33010h.c` :
   classement et récompenses de catégories distinctes, résultats des
   autres courses, puis défi final. Rally Noir attribue de nouveaux
-  points 4/2/1, 7/4/2, 11/6/3; les deux courses non choisies sont
+  points 3/2/1, 5/3/1 et 10/7/4. Les deux courses non choisies sont
   simulées et toujours indiquées comme telles. Le duel NOCTURNE
   s'ouvre uniquement en première place. Aucun coût d'inscription
   ou pari d'argent réel.
@@ -90,8 +90,8 @@ utilisateur sont conservés. La course libre et le contre-la-montre
 ne modifient ni les crédits ni le classement.
 
 Correction visuelle issue des tests de la v1 : les textures sont
-miroirées en tuiles continues, la caméra est bornée par les dimensions
-du monde même pendant son lissage, les marges utilisent la texture
+miroirées en tuiles continues, la caméra avance selon la vitesse
+avec une anticipation bornée à 48 unités, les marges utilisent la texture
 plutôt qu'un rectangle uni, les épaules et bordures sont accentuées
 et le champ visuel permet de voir la prochaine courbe. Les grands
 objets décoratifs sont placés hors de toute la zone carrossable.
@@ -105,7 +105,21 @@ atteindre le rang 1, mais ne constituent pas un essai de pilotage
 humain ni une mesure de difficulté sur tablette.
 
 
-## Combat update
-Rally Noir uses original fictional arcade racing equipment inspired by the tournament/underground-market mechanics observed in the open-source reference engine. No original game artwork, music, or code is used. Combat defaults on after the update, and can be disabled for classic races or clean time trials. Vehicle-mounted arcade guns consume finite ammo; point bumpers increase virtual impact damage, oil reduces virtual traction, and deployable track traps produce a bounded arcade effect. Rival AI plays with the same finite resources and bursts. The clandestine market offers six additional one-race options, with up to four combinable distinct purchases (refund before departure), cash pickups, sponsor contracts and persistent championship results. All visual effects are original Canvas overlays on the existing vehicle sprites.
-- Keyboard: F fire, G trap, H oil, Q energy wave; arrows/WASD, Space boost. Gamepad: RB fire, LB trap, D-pad up oil, Y pulse. Touch: independent action row; hold fire, tap a trap once, and toggle AUTO at the race HUD. No mandatory network dependency after caching.
-- Run `node --test tests/*.test.mjs` and `node build.mjs`.
+## Réglages de conduite et chronométrage
+
+La boucle de simulation avance par pas de 1/120 s. La carrosserie orientée mesure 42 × 22 unités. La projection des quatre axes distingue les contacts latéraux des impacts de face. Les glissières suivent le bord de piste à 18 unités et les contacts utilisent la largeur projetée de la voiture.
+
+La caméra garde les axes de la carte et suit la vitesse au sol avec un décalage maximal de 48 unités. À vitesse constante, la réponse à un changement de direction est amortie en fonction du temps écoulé. Le dessin des traces de pneus se fait sur une couche distincte du décor. Le départ en gris utilise une seule copie de la zone visible. Le module `src/scenery.mjs` construit les décors. Le module `src/instruments.mjs` actualise les jauges, les chronos et les positions des pilotes.
+
+Chaque passage valide est interpolé dans le dernier pas de temps. Les temps par tour et les records excluent le décompte et la séquence du drapeau à damier. Les autres voitures continuent à courir pendant au plus 4,5 secondes. Une voiture encore en piste conserve sa position réelle au classement, sans temps d’arrivée fictif.
+
+| Catégorie | Tours | Points par place | Bourse du premier |
+| --- | ---: | --- | ---: |
+| Bronze | 4 | 3 / 2 / 1 / 0 | 750 |
+| Argent | 5 | 5 / 3 / 1 / 0 | 3 000 |
+| Or | 6 | 10 / 7 / 4 / 0 | 12 000 |
+| Finale | 9 | Duel sans points | 12 000 |
+
+Le deuxième reçoit la moitié et le troisième un huitième de la bourse des manches ordinaires, avec arrondi au crédit. La proportion observée dans la catégorie supérieure est appliquée aux trois catégories. La finale sur l’Anneau du Fjord est accessible au premier du championnat. Le palmarès conserve les dix meilleures victoires locales selon le nombre de courses, puis le temps du duel. Recommencer le championnat conserve les records et le palmarès.
+
+La revente reste volontaire. La réparation partielle restaure jusqu’à 10 points. En course, la clé restaure 2 à 5 points et les billets ajoutent 50 crédits au gain si le pilote termine une manche de championnat. L’IA utilise des rafales et ne déclenche ses défenses qu’en présence d’un poursuivant. Les touches d’action rapides restent enregistrées jusqu’au prochain pas de simulation.

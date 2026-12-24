@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {fresh,validateCareer,buyCar,buyUpgrade,upgradeLimit,tradeIn,sellValue,partialRepair,emergencyRepair,saveCareer,loadCareer} from '../src/career.mjs';
-import {boards,standings,playerRank,finalBoard,settleLeague,MARKET,marketBuy,sponsorAdvance} from '../src/league.mjs';
+import {fresh,settleRace,validateCareer,buyCar,buyUpgrade,upgradeLimit,tradeIn,sellValue,partialRepair,emergencyRepair,saveCareer,loadCareer} from '../src/career.mjs';
+import {boards,standings,playerRank,finalBoard,settleLeague,MARKET,marketBuy,sponsorAdvance,tierPrize} from '../src/league.mjs';
 import {CARS,createRace,step,clamp,wrapAngle} from '../src/sim.mjs';
-import {nearest,positionAt} from '../src/tracks.mjs';
+import {TRACKS,RING,nearest,positionAt} from '../src/tracks.mjs';
 function results(state,board,rank=1,options={}){
  const r=createRace(board.track,{opponents:board.drivers.slice(0,board.tier.id==='final'?1:3)});r.ended=true;r.rank=rank;r.player.finish=rank?40:null;r.player.damage=options.damage??0;r.contractCollected=options.tokens??0;
  const entrants=[{id:0,rank,name:'YOU'},...board.drivers.slice(0,board.tier.id==='final'?1:3).map((d,i)=>({id:i+1,rank:i+1>=rank?i+2:i+1,name:d.name,leagueId:d.id,time:41,wrecked:false}))];r.results=entrants.sort((a,b)=>a.rank-b.rank);return r
@@ -37,9 +37,18 @@ test('sponsor markers and arcade impulse use real world-positioned collision, no
  const b2=boards(s)[0];b2.sponsor={id:'tokens',reward:300};assert.equal(settleLeague(s,results(s,b2,1,{tokens:3}),{board:b2,sponsor:true,startDamage:0}).sponsor,300)
 });
 test('league rivals actually complete selected tier circuit under same physics',()=>{
- const s=fresh();for(const board of boards(s)){const r=createRace(board.track,{mode:'league',opponents:board.drivers.slice(0,3),laps:board.tier.laps,difficulty:'casual'});
-  for(let i=0;i<120*120&&!r.ended;i++)step(r,{gas:0},1/120);
-  assert.equal(r.cars.length,4);assert(r.cars.slice(1).every(c=>c.finish!==null),board.tier.id)}
+ const s=fresh(),first=boards(s);s.league.round++;
+ for(const board of [...first,...boards(s)]){
+  const r=createRace(board.track,{mode:'league',opponents:board.drivers.slice(0,3),laps:board.tier.laps,difficulty:'casual'});
+  // The six-lap elite race takes longer than the old four-lap limit.
+  const deadline=5+30*r.laps;
+  for(let i=0;i<deadline*120&&!r.ended&&r.cars.some(c=>c.ai&&c.finish===null);i++)step(r,{gas:0},1/120);
+  assert.equal(r.cars.length,4);
+  for(const car of r.cars.slice(1)){
+   assert(car.finish>0&&car.finish<deadline,board.track.id);
+   assert.equal(car.splits.length,r.laps);
+  }
+ }
 });
 test('fourth place and abandonment: no player prize/points, exact rivals, recovery, durable one-time payout',()=>{
  const storage={data:null,getItem(){return this.data},setItem(k,v){this.data=v}};
@@ -86,4 +95,82 @@ test('fourth place and abandonment: no player prize/points, exact rivals, recove
 test('final qualification is rank 1 alone; no elite podium prerequisite',()=>{
  const s=fresh();s.league.points=1000;assert.equal(playerRank(s.league),1);assert.equal(s.league.elitePodiums,0);assert(finalBoard(s));
  s.league.champion=true;assert.equal(finalBoard(s),null);
+});
+
+test('category laps, points and finishing prizes agree for both rotations',()=>{
+ const s=fresh();
+ for(const round of [0,1]){
+  s.league.round=round;
+  const schedule=boards(s);
+  assert.deepEqual(schedule.map(b=>b.tier.laps),[4,5,6]);
+  assert.deepEqual(schedule.map(b=>b.track.laps),[4,5,6]);
+  assert.deepEqual(schedule.map(b=>b.tier.points),[[3,2,1,0],[5,3,1,0],[10,7,4,0]]);
+  assert.deepEqual(schedule.map(b=>[1,2,3,4].map(rank=>tierPrize(b.tier,rank))),
+   [[750,375,94,0],[3000,1500,375,0],[12000,6000,1500,0]]);
+  for(const board of schedule)for(const rank of [1,2,3,4]){
+   const state=structuredClone(s),race=results(state,board,rank);
+   const res=settleLeague(state,race,{board,schedule});
+   assert.deepEqual([res.prize,res.points],[tierPrize(board.tier,rank),board.tier.points[rank-1]]);
+   assert.equal(state.cash,s.cash+res.prize);
+  }
+ }
+});
+test('duel has a dedicated nine-lap ring and a physically reachable finish',()=>{
+ const s=fresh();s.league.points=999;const board=finalBoard(s);
+ assert.equal(board.track,RING);assert(!TRACKS.includes(RING));
+ assert.equal(RING.laps,9);assert.equal(board.tier.laps,RING.laps);assert.equal(RING.width,142);
+ assert.equal(board.drivers.length,1);
+ for(let i=0;i<20;i++){
+  const d=RING.length*(i+.5)/20,pos=positionAt(RING,d);
+  assert(Math.abs(nearest(RING,pos.x,pos.y).s-d)<1e-5);
+ }
+ const r=createRace(RING,{mode:'league',car:CARS.at(-1),opponents:board.drivers});
+ for(let i=0;i<180*120&&r.cars[1].finish===null;i++)step(r,{gas:0},1/120);
+ assert(r.cars[1].finish>0&&r.cars[1].finish<180);
+});
+test('duels record wins exactly once, ranked by campaign length and then duel time',()=>{
+ const storage={v:null,getItem(){return this.v},setItem(k,v){this.v=v}};
+ let s=fresh();s.league.points=999;let board=finalBoard(s);
+ const loss=results(s,board,2);loss.player.bestLap=13.8;loss.player.finish=130;
+ assert.equal(settleLeague(s,loss,{board}).champion,false);assert.deepEqual(s.hallOfFame,[]);
+ assert.equal(s.lapRecords.ring,13.8);assert(finalBoard(s));
+ for(const [name,previous,time] of [['AB',27,111],['CD',19,118],['EF',19,110]]){
+  s.races=previous;s.league.points=999;board=finalBoard(s);
+  const win=results(s,board);win.player.finish=time;win.player.bestLap=11.2;win.difficulty='hard';
+  const setup={board,driverName:name};
+  assert(settleLeague(s,win,setup).champion);assert.equal(settleLeague(s,win,setup),null);
+  assert.equal(s.lapRecords.ring,11.2);assert.equal(s.best.ring,time);assert.equal(s.completed.ring,1);
+  assert(saveCareer(s,storage));const restored=loadCareer(storage);
+  assert.equal(restored.best.ring,time);assert.equal(restored.completed.ring,1);
+  assert.deepEqual(restored.hallOfFame,s.hallOfFame);
+  s=fresh(restored);
+  assert.equal(s.races,0);assert.equal(s.league.champion,false);assert.equal(s.lapRecords.ring,11.2);
+  assert.deepEqual(s.completed,{});assert.deepEqual(s.best,{});
+ }
+ assert.deepEqual(s.hallOfFame.map(row=>row.name),['EF','CD','AB']);
+ assert.deepEqual(s.hallOfFame[0],{name:'EF',races:20,difficulty:'hard',time:110,car:'marten'});
+});
+test('lap records survive modes without changing practice funds or crediting abandoned races',()=>{
+ const s=fresh(),board=boards(s)[0];const r=results(s,board);r.player.bestLap=14.1;
+ settleLeague(s,r,{board});assert.equal(s.lapRecords.cinder,14.1);
+ const cash=s.cash;
+ for(const [mode,lap,expected] of [['time-trial',11.6,11.6],['practice',12,11.6],['practice',9.1,9.1]]){
+  const practice=createRace(board.track,{mode});practice.player.finish=60;practice.ended=true;practice.player.bestLap=lap;
+  settleRace(s,practice);assert.equal(s.lapRecords.cinder,expected);assert.equal(s.cash,cash);assert.equal(s.races,1);
+ }
+ const quit=results(s,board);quit.player.bestLap=8.9;quit.player.finish=null;
+ settleLeague(s,quit,{board,abandoned:true});assert.equal(s.lapRecords.cinder,9.1);
+ const rows=Array.from({length:15},(_,i)=>({name:'A',races:i+1,difficulty:'casual',time:91,car:'marten'}));
+ const cleaned=validateCareer({...s,hallOfFame:[null,{races:-1},...rows.reverse()],lapRecords:{cinder:9.1,ice:-1,unknown:11,salt:Infinity}});
+ assert.deepEqual(cleaned.lapRecords,{cinder:9.1});
+ assert.equal(cleaned.hallOfFame.length,10);assert.equal(cleaned.hallOfFame[9].races,10);
+});
+test('final settles bonuses and due payments, leaving regular drivers and scores untouched',()=>{
+ const s=fresh();s.league.points=999;s.league.debt=1000;s.league.debtDue=1;
+ const board=finalBoard(s),race=results(s,board),cash=s.cash,rivals=structuredClone(s.league.rivals);
+ race.player.combat={cash:150};
+ const res=settleLeague(s,race,{board,schedule:boards(s)});
+ assert.deepEqual([res.amount,res.pickupBonus,res.debtPaid,res.points],[12150,150,1000,0]);
+ assert.equal(s.cash,cash+12150-1000);assert.equal(s.league.debt,0);
+ assert.deepEqual(s.league.rivals,rivals);assert.equal(s.league.points,999);assert.deepEqual(res.other,[]);
 });
