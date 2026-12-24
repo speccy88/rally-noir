@@ -16,12 +16,18 @@ export const MARKET=[
 ];
 export function freshLeague(){return {round:0,points:0,rivals:Object.fromEntries(RIVALS.map(r=>[r.id,{points:r.initial,wins:0,races:0}])),elitePodiums:0,champion:false,debt:0,debtDue:null,market:null,last:null}}
 const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+function receipt(raw,round){
+ if(!raw||raw.round!==round||round===0||!integer(raw.points,0,11)||!integer(raw.rankAfter,1,20)||!Array.isArray(raw.other)||raw.other.length!==2)return null;
+ if(new Set(raw.other.map(x=>x?.tier)).size!==2||raw.other.some(x=>!TIERS.some(t=>t.name===x?.tier)||!RIVALS.some(r=>r.name===x?.winner)))return null;
+ return {round,points:raw.points,rankAfter:raw.rankAfter,other:raw.other.map(x=>({tier:x.tier,winner:x.winner}))};
+}
 export function validateLeague(raw){
  const s=freshLeague();if(!raw||typeof raw!=='object')return s;
  for(const key of ['round','points','elitePodiums','debt'])if(integer(raw[key],0,1000000))s[key]=raw[key];
  s.champion=raw.champion===true;s.debtDue=integer(raw.debtDue,0,1000000)?raw.debtDue:null;
  if(MARKET.some(x=>x.id===raw.market))s.market=raw.market;
  for(const r of RIVALS){const item=raw.rivals?.[r.id];if(item&&integer(item.points,0,1000000)&&integer(item.wins,0,1000000)&&integer(item.races,item.wins,1000000))s.rivals[r.id]={points:item.points,wins:item.wins,races:item.races}}
+ s.last=receipt(raw.last,s.round);
  return s;
 }
 export function standings(s){
@@ -53,10 +59,10 @@ export function sponsorAdvance(state){if(state.league.debt||state.cash>=900)retu
 function award(l,id,rank,points){const r=l.rivals[id];if(!r)return;r.points+=points;r.races++;if(rank===1)r.wins++}
 export function settleLeague(state,race,setup){
  if(!race.ended||race.leagueSettled||!setup?.board)return null;race.leagueSettled=true;
- const l=state.league,b=setup.board,rank=race.rank,finished=race.player.finish!==null&&!race.player.wrecked;
+ const l=state.league,b=setup.board,rank=race.rank,finished=!setup.abandoned&&race.player.finish!==null&&!race.player.wrecked;
  if(b.tier.id==='final'){
   const won=finished&&rank===1;if(won)l.champion=true;
-  const prize=won?b.tier.purse:0;state.cash+=prize;l.round++;state.races++;if(won)state.wins++;
+  const prize=won?b.tier.purse:0;state.cash+=prize;l.round++;l.last=null;state.races++;if(won)state.wins++;
   state.garage[state.selected].damage=Math.round(race.player.damage);
   if(finished){state.completed[race.track.id]=Math.min(state.completed[race.track.id]??6,rank);state.best[race.track.id]=Math.min(state.best[race.track.id]??Infinity,race.player.finish)}
   return {rank,finished,amount:prize,prize,points:0,sponsor:0,sponsorAccepted:false,debtPaid:0,champion:won,damage:Math.round(race.player.damage),time:race.player.finish,rankAfter:playerRank(l),other:[]}

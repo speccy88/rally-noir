@@ -4,7 +4,7 @@ export class Controls{
  constructor(root,{onPause=()=>{},onRestart=()=>{}}={}){
   this.root=root;this.handlers=[];
   const add=(el,type,handler,options)=>{el.addEventListener(type,handler,options);this.handlers.push(()=>el.removeEventListener(type,handler,options))};
-  add(window,'keydown',e=>{if(e.target?.matches('input,textarea,select'))return;if(keyMap[e.code]){this.keys.add(e.code);e.preventDefault()}else if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)onPause();e.preventDefault()}else if(e.code==='KeyR'&&!e.repeat){onRestart();e.preventDefault()}});
+  add(window,'keydown',e=>{if(e.target?.matches?.('input,textarea,select'))return;if(keyMap[e.code]){this.keys.add(e.code);e.preventDefault()}else if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)onPause();e.preventDefault()}else if(e.code==='KeyR'&&!e.repeat){onRestart();e.preventDefault()}});
   add(window,'keyup',e=>{if(keyMap[e.code])this.keys.delete(e.code)});
   for(const btn of root.querySelectorAll('[data-control]')){
    const action=btn.dataset.control;

@@ -41,3 +41,49 @@ test('league rivals actually complete selected tier circuit under same physics',
   for(let i=0;i<120*120&&!r.ended;i++)step(r,{gas:0},1/120);
   assert.equal(r.cars.length,4);assert(r.cars.slice(1).every(c=>c.finish!==null),board.tier.id)}
 });
+test('fourth place and abandonment: no player prize/points, exact rivals, recovery, durable one-time payout',()=>{
+ const storage={data:null,getItem(){return this.data},setItem(k,v){this.data=v}};
+ let s=validateCareer(fresh());
+ const schedule=boards(s),b=schedule[0],before=structuredClone(s),r=results(s,b,4,{damage:45});
+ assert.equal(b.sponsor.id,'rival');
+ const loss=settleLeague(s,r,{board:b,schedule,sponsor:true,startDamage:0});
+ assert.deepEqual([loss.rank,loss.finished,loss.prize,loss.points,loss.sponsor,loss.amount],[4,true,0,0,0,0]);
+ assert.equal(loss.sponsorAccepted,true);
+ assert.deepEqual([s.cash,s.wins,s.league.points,s.league.round,s.races,s.garage.marten.damage],[before.cash,0,0,1,1,45]);
+ assert.equal(loss.other.length,2);
+ for(let i=0;i<3;i++){
+  const id=b.drivers[i].id,old=before.league.rivals[id],now=s.league.rivals[id];
+  assert.deepEqual(now,{points:old.points+b.tier.points[i],wins:old.wins+(i===0?1:0),races:old.races+1});
+ }
+ for(const board of schedule.slice(1)){
+  assert.equal(board.drivers.reduce((sum,d)=>sum+s.league.rivals[d.id].points-before.league.rivals[d.id].points,0),board.tier.points.reduce((a,b)=>a+b,0));
+  assert.equal(board.drivers.reduce((sum,d)=>sum+s.league.rivals[d.id].wins-before.league.rivals[d.id].wins,0),1);
+  assert(board.drivers.every(d=>s.league.rivals[d.id].races===1));
+ }
+ assert.equal(settleLeague(s,r,{board:b,schedule}),null);
+ assert(saveCareer(s,storage));assert.deepEqual(loadCareer(storage),s);
+ s=loadCareer(storage);
+ const second=boards(s),b2=second[0],prior=structuredClone(s);assert(b2.enabled);
+ const abandon=results(s,b2,4,{damage:94});abandon.player.finish=null;
+ const quit=settleLeague(s,abandon,{board:b2,schedule:second,abandoned:true,sponsor:true,startDamage:45});
+ assert.deepEqual([quit.finished,quit.prize,quit.points,quit.sponsor,quit.amount],[false,0,0,0,0]);
+ assert.deepEqual([s.cash,s.wins,s.league.points,s.league.round,s.races,s.garage.marten.damage],[prior.cash,0,0,2,2,94]);
+ assert.deepEqual(s.completed,prior.completed);assert.deepEqual(s.best,prior.best);
+ assert(b2.drivers.every(d=>JSON.stringify(s.league.rivals[d.id])===JSON.stringify(prior.league.rivals[d.id])));
+ assert.equal(quit.other.length,2);
+ assert(saveCareer(s,storage));assert.deepEqual(loadCareer(storage),s);
+ assert.equal(settleLeague(s,abandon,{board:b2,schedule:second,abandoned:true}),null);
+ assert(partialRepair(s));assert.equal(s.garage.marten.damage,74);assert.equal(s.cash,prior.cash-140);
+ assert(boards(s)[0].enabled);
+ const recovery=boards(s),b3=recovery[0],win=results(s,b3,1,{damage:74});
+ assert.equal(settleLeague(s,win,{board:b3,schedule:recovery}).prize,b3.tier.purse);
+ assert.equal(s.wins,1);assert.equal(s.league.points,b3.tier.points[0]);
+ assert(buyUpgrade(s,'engine'));assert.equal(s.garage.marten.upgrades.engine,1);
+ assert(saveCareer(s,storage));const restored=loadCareer(storage);assert.deepEqual(restored,s);
+ assert.equal(settleLeague(restored,win,{board:b3,schedule:recovery}),null);
+ assert.equal(restored.cash,s.cash);
+});
+test('final qualification is rank 1 alone; no elite podium prerequisite',()=>{
+ const s=fresh();s.league.points=1000;assert.equal(playerRank(s.league),1);assert.equal(s.league.elitePodiums,0);assert(finalBoard(s));
+ s.league.champion=true;assert.equal(finalBoard(s),null);
+});
