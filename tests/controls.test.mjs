@@ -17,7 +17,7 @@ test('simultaneous touch and keyboard controls release on blur, hidden page, can
   const press=(button,id)=>send(button,'pointerdown',{pointerId:id});
   press(gas,1);press(left,2);assert.equal(control.read().gas,1);assert.equal(control.read().steer,-1);assert(gas.classList.contains('pressed'));assert(left.classList.contains('pressed'));
   send(win,'keydown',{code:'Space'});assert(control.read().boost);
-  send(win,'blur');assert.deepEqual(control.read(),{steer:0,gas:0,brake:0,boost:false,pulse:false});assert(!gas.classList.contains('pressed'));
+  send(win,'blur');assert.deepEqual(control.read(),{steer:0,gas:0,brake:0,boost:false,pulse:false,fire:false,mine:false,oil:false});assert(!gas.classList.contains('pressed'));
   press(gas,3);press(left,4);send(left,'pointercancel',{pointerId:4});assert.equal(control.read().gas,1);assert.equal(control.read().steer,0);
   doc.hidden=true;send(doc,'visibilitychange');assert.equal(control.read().gas,0);assert(!gas.classList.contains('pressed'));
   send(win,'keydown',{code:'Escape',repeat:false});send(win,'keydown',{code:'Escape',repeat:true});assert.equal(pauses,1);

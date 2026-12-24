@@ -27,7 +27,42 @@
    The whole status group (including the off-road badge) must end above
    the pulse button, even when the contract wraps and safe-area grows. */
 @media (orientation:portrait) and (max-width:620px){
-  #game:has(#pulse-btn:not([hidden])) .race-bottom {
+  #game.has-combat .race-bottom {
     bottom:max(146px,calc(env(safe-area-inset-bottom) + 130px));
   }
 }
+
+/* Rally Noir combat expansion: a dedicated independent multitouch strip. */
+.combat-buttons{display:flex;gap:7px;align-items:end;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:calc(clamp(56px,9vw,86px) + 10px);pointer-events:none}
+.combat-buttons[hidden]{display:none!important}.touch-controls .combat-btn{position:static!important;width:62px;height:52px;border-radius:12px;line-height:1.1;font-size:11px!important;font-weight:900;pointer-events:auto;padding:4px;box-shadow:inset 0 0 0 2px #15242a,0 2px 7px #09101388}
+.touch-controls .combat-btn b{font-size:15px;display:inline-block;margin-top:2px}
+.touch-controls .fire-btn{background:#732d25e8;border-color:#fcbd82;color:#fff4d1}
+.touch-controls .mine-btn{background:#53401ee8;border-color:#ffd36e;color:#ffecae}
+.touch-controls .oil-btn{background:#303b4fe8;border-color:#b7c3e5;color:#e6f1ff}
+.touch-controls .pulse-btn{background:#15373ce8;color:#63d3e0;border-color:#63d3e0}
+.touch-controls .combat-btn.empty{opacity:.46}.touch-controls .combat-btn.pressed{background:#ffca75;color:#11191b;opacity:1}
+#combat-hud{font-size:11px;font-weight:900;color:#f6b379;white-space:nowrap}
+#slip-status{padding:4px 10px;background:#343259e8;color:#d0cdff;border:1px solid #c2aeff;font-size:12px;font-weight:900;letter-spacing:1px;border-radius:4px}
+#game.has-combat .race-bottom{bottom:15px;}
+@media (orientation:portrait) and (max-width:620px){
+ .touch-controls{padding-inline:10px}.steering,.pedals{gap:7px}
+ .touch-controls .combat-buttons{bottom:72px;right:max(10px,env(safe-area-inset-right));gap:6px}
+ .touch-controls .combat-btn{width:57px;height:50px}
+ #game.has-combat .race-bottom{bottom:max(147px,calc(env(safe-area-inset-bottom) + 130px))}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .touch-controls .combat-buttons{bottom:70px}
+ .touch-controls .combat-btn{width:53px;height:46px}
+ #game.has-combat .race-bottom{bottom:10px}
+}
+
+#game.has-combat .gaugegroup{width:160px;min-width:0}
+#combat-hud{white-space:normal;line-height:1.15}
+#game.has-combat .gaugegroup .meter{width:100%;min-width:0}
+@media(max-width:390px){.touch-controls .combat-btn{width:50px;height:46px;font-size:10px!important}.touch-controls .combat-buttons{gap:5px}}
+
+.market-item-top{display:flex;gap:10px;align-items:center}.market-icon{display:flex;align-items:center;justify-content:center;flex:0 0 52px;height:42px;border:1px solid #596c66;background:linear-gradient(140deg,#35484c,#121e24);color:#f6cb85;font-size:25px;font-weight:900;text-shadow:1px 2px 0 #0b141a;border-radius:5px}.market-icon-spikes{font-size:16px;letter-spacing:-3px;color:#f9c175}.market-icon-oil{color:#c6b5ee}.market-icon-mine,.market-icon-mines{color:#ffb16b}.market-icon-ammo{color:#eaa18a}.market-icon-shield{color:#8ad9df}.market-icon-kit{color:#83e3ae}.market-item.reserved{border-color:#d9ba69;background:#34413a}.market-item.reserved .secondary{border-color:#d9ba69;color:#ffe0a2}
+
+.race-right .auto-drive{font-size:10px;font-weight:900;color:#d1d9cd;letter-spacing:0}
+.race-right .auto-drive.active{color:#10221c;background:#83d5ae;border-color:#b7ecca}
+@media(orientation:portrait) and (max-width:620px){.race-right{gap:4px;padding:4px;flex-wrap:wrap;justify-content:end;width:88px}.race-right #minimap{width:72px;height:42px}.race-right .icon-btn{width:36px;height:32px}.race-ui{gap:5px}.race-center{min-width:0;text-align:center}.race-center #race-title{max-width:125px;overflow-wrap:anywhere}}

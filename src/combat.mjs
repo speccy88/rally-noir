@@ -1,0 +1,67 @@
+// Arcade-only fictional race combat. Values are game balance units, not real-world specifications.
+import {positionAt} from './tracks.mjs';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function combatLoadout(car,market=null){
+ const kit=Array.isArray(market)?market:market?[market]:[];
+ Object.assign(car,{armed:true,ammo:54,ammoCapacity:54,fireCooldown:0,oil:2,mine:2,trapCooldown:0,mineHeld:false,oilHeld:false,slip:0,spikes:kit.includes('spikes')?2:1,rocket:kit.includes('rocket'),lastHit:null,combat:{shots:0,hits:0,ramHits:0,oilUsed:0,minesUsed:0,knockouts:0,damageDealt:0,cash:0}});
+ if(kit.includes('ammo')){car.ammo=car.ammoCapacity=90}
+ if(kit.includes('mines'))car.mine=6;
+ if(kit.includes('oil'))car.oil=6;
+ if(kit.includes('rocket')){car.boostCapacity=175;car.boost=175}
+}
+export function courseHazards(track){
+ return Array.from({length:6},(_,i)=>({...positionAt(track,track.length*(.10+i*.145),(i%2?1:-1)*track.width*.17),kind:'oil',owner:null,active:true,until:Infinity,r:19}));
+}
+function addEffect(race,x,y,kind,extra={}){race.effects.push({x,y,kind,t:race.elapsed,...extra});if(race.effects.length>100)race.effects.splice(0,race.effects.length-100)}
+export function applyCombatDamage(race,target,source,amount,kind){
+ if(target.wrecked||target.finish!==null)return false;
+ const before=target.damage,delta=amount/target.spec.armor*(target.shield?.65:1);
+ target.damage=clamp(before+delta,0,100);target.lastHit=race.elapsed;
+ if(source&&source!==target){source.combat.damageDealt+=target.damage-before;source.combat.hits++;if(kind==='ram')source.combat.ramHits++}
+ addEffect(race,target.x,target.y,'spark',{color:'#ffb75c'});
+ if(target.damage>=100){target.wrecked=true;target.vx=target.vy=0;addEffect(race,target.x,target.y,'wreck');if(source&&source!==target)source.combat.knockouts++}
+ return true;
+}
+export function combatTarget(car,race){
+ // Simple virtual-world overlap selection; all aiming is restricted to the game.
+ const fx=Math.cos(car.angle),fy=Math.sin(car.angle);let best=null,bestD=Infinity;
+ for(const other of race.cars){if(other===car||other.wrecked||other.finish!==null)continue;const dx=other.x-car.x,dy=other.y-car.y,forward=dx*fx+dy*fy,side=Math.abs(-dx*fy+dy*fx);
+  if(forward>15&&forward<145&&side<13+forward*.10&&forward<bestD){best=other;bestD=forward}
+ }return best;
+}
+export function aiCombat(car,race){
+ if(!race.arcade)return {};
+ const nearbyBehind=race.cars.some(o=>o!==car&&!o.wrecked&&o.finish===null&&Math.hypot(o.x-car.x,o.y-car.y)<90&&(o.x-car.x)*Math.cos(car.angle)+(o.y-car.y)*Math.sin(car.angle)<-15);
+ const expert=race.difficulty==='hard',normal=race.difficulty==='standard';
+ const burst=(race.elapsed+car.id*.67)%(expert?1.65:normal?2.3:3.1)<(expert?.75:normal?.56:.38);
+ return {fire:!!combatTarget(car,race)&&burst,oil:nearbyBehind&&race.frame%(expert?260:430)===car.id*7,mine:nearbyBehind&&race.frame%(expert?360:630)===car.id*13};
+}
+export function combatStep(race,car,input,dt){
+ if(!race.arcade||car.wrecked||car.finish!==null)return;
+ car.fireCooldown=Math.max(0,car.fireCooldown-dt);car.trapCooldown=Math.max(0,car.trapCooldown-dt);car.slip=Math.max(0,car.slip-dt);
+ if(input.fire&&car.ammo>0&&car.fireCooldown===0){
+  car.ammo--;car.fireCooldown=.15;car.combat.shots++;
+  const target=combatTarget(car,race),fx=Math.cos(car.angle),fy=Math.sin(car.angle);
+  addEffect(race,car.x+fx*21,car.y+fy*21,'shot',{ex:target?.x??car.x+fx*140,ey:target?.y??car.y+fy*140});
+  if(target)applyCombatDamage(race,target,car,3.1,'shot');
+ }
+ const newMine=!!input.mine&&!car.mineHeld,newOil=!!input.oil&&!car.oilHeld;car.mineHeld=!!input.mine;car.oilHeld=!!input.oil;
+ if(car.trapCooldown===0&&((newOil&&car.oil>0)||(newMine&&car.mine>0))){
+  const kind=newMine&&car.mine>0?'mine':'oil';car[kind]--;car.combat[kind==='mine'?'minesUsed':'oilUsed']++;car.trapCooldown=.8;
+  race.hazards.push({kind,x:car.x-Math.cos(car.angle)*28,y:car.y-Math.sin(car.angle)*28,owner:car.id,active:true,until:race.elapsed+28,r:kind==='oil'?20:13,placed:race.elapsed});
+ }
+ for(const q of race.hazards){if(!q.active||race.elapsed>q.until||q.owner===car.id&&race.elapsed-(q.placed??0)<1.2||Math.hypot(car.x-q.x,car.y-q.y)>q.r+6)continue;
+  if(q.kind==='oil'){if(car.slip<=0){car.slip=1.55;car.vx*=.86;car.vy*=.86;car.pickups.hazard++;addEffect(race,car.x,car.y,'slip')}else car.slip=Math.max(car.slip,.32)}
+  if(q.kind==='mine'){q.active=false;car.vx*=.48;car.vy*=.48;const owner=race.cars.find(o=>o.id===q.owner);applyCombatDamage(race,car,owner,17,'mine');addEffect(race,q.x,q.y,'burst')}
+ }
+}
+export function ramContact(race,a,b,nx,ny,j){
+ if(!race.arcade||j<14)return;
+ const aFront=Math.cos(a.angle)*nx+Math.sin(a.angle)*ny>.64,bFront=-(Math.cos(b.angle)*nx+Math.sin(b.angle)*ny)>.64;
+ if(aFront&&a.spikes&&!a.collideTimer)applyCombatDamage(race,b,a,Math.min(18,j*.048*a.spikes),'ram');
+ if(bFront&&b.spikes&&!b.collideTimer)applyCombatDamage(race,a,b,Math.min(18,j*.048*b.spikes),'ram');
+}
+export function pruneCombat(race){
+ race.effects=race.effects.filter(e=>race.elapsed-e.t<(e.kind==='shot'?.15:e.kind==='wreck'?1.6:.6)).slice(-100);
+ race.hazards=race.hazards.filter(q=>q.active&&race.elapsed<=q.until).slice(-64);
+}

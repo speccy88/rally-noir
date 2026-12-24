@@ -103,3 +103,9 @@ adversaires qui terminent leur course en physique réelle. Les tests
 de victoire répétés montrent mathématiquement qu'un joueur peut
 atteindre le rang 1, mais ne constituent pas un essai de pilotage
 humain ni une mesure de difficulté sur tablette.
+
+
+## Combat update
+Rally Noir uses original fictional arcade racing equipment inspired by the tournament/underground-market mechanics observed in the open-source reference engine. No original game artwork, music, or code is used. Combat defaults on after the update, and can be disabled for classic races or clean time trials. Vehicle-mounted arcade guns consume finite ammo; point bumpers increase virtual impact damage, oil reduces virtual traction, and deployable track traps produce a bounded arcade effect. Rival AI plays with the same finite resources and bursts. The clandestine market offers six additional one-race options, with up to four combinable distinct purchases (refund before departure), cash pickups, sponsor contracts and persistent championship results. All visual effects are original Canvas overlays on the existing vehicle sprites.
+- Keyboard: F fire, G trap, H oil, Q energy wave; arrows/WASD, Space boost. Gamepad: RB fire, LB trap, D-pad up oil, Y pulse. Touch: independent action row; hold fire, tap a trap once, and toggle AUTO at the race HUD. No mandatory network dependency after caching.
+- Run `node --test tests/*.test.mjs` and `node build.mjs`.

@@ -26,7 +26,7 @@ test('v1 migration preserves cash, cars, condition and old trophies; independent
 test('six-car economy, vehicle-specific upgrade caps, partial repairs, recovery and consumables',()=>{
  const s=fresh();assert.equal(CARS.length,6);assert.equal(upgradeLimit(s,'engine'),2);s.cash=50000;assert(buyCar(s,'spectre'));assert.equal(upgradeLimit(s,'engine'),4);
  assert(buyUpgrade(s,'engine'));s.garage.spectre.damage=30;assert(partialRepair(s));assert.equal(s.garage.spectre.damage,10);
- assert(sellValue(s,'spectre')>0);assert(tradeIn(s,'spectre'));assert.equal(s.selected,'marten');assert(marketBuy(s,MARKET[0].id));assert(!marketBuy(s,MARKET[1].id));
+ assert(sellValue(s,'spectre')>0);assert(tradeIn(s,'spectre'));assert.equal(s.selected,'marten');assert(marketBuy(s,MARKET[0].id));assert(!marketBuy(s,MARKET[0].id));assert(marketBuy(s,MARKET[1].id));
  s.cash=0;s.garage.marten.damage=100;assert(emergencyRepair(s));assert.equal(s.garage.marten.damage,65);assert(sponsorAdvance(s));assert.equal(s.cash,750);assert(!sponsorAdvance(s));
 });
 test('sponsor markers and arcade impulse use real world-positioned collision, not scripted rewards',()=>{

@@ -13,8 +13,14 @@ export const MARKET=[
  {id:'cell',name:'Cellule turbo',desc:'Réserve supplémentaire pour une course.',cost:250},
  {id:'shield',name:'Bouclier énergétique',desc:'Réduit les dégâts de cette course.',cost:310},
  {id:'kit',name:'Kit de secours',desc:'Restaure 25 points de condition au départ.',cost:230},
+ {id:'spikes',name:'Pointes renforcées',desc:'Pare-chocs arcade renforcé pour les contacts.',cost:260,combat:true},
+ {id:'mines',name:'Pièges de piste',desc:'Six pièges arcade à déposer sur le circuit.',cost:280,combat:true},
+ {id:'oil',name:'Réserve d’huile',desc:'Six flaques glissantes pour perturber la course.',cost:220,combat:true},
+ {id:'rocket',name:'Carburant turbo',desc:'Réserve turbo supérieure pour cette course.',cost:350,combat:true},
+ {id:'ammo',name:'Caisse de munitions',desc:'Réserve de tir arcade supplémentaire.',cost:250,combat:true},
+ {id:'sabotage',name:'Coup tordu',desc:'Le rival le plus rapide commence avec 18 % de dégâts fictifs.',cost:300,combat:true},
 ];
-export function freshLeague(){return {round:0,points:0,rivals:Object.fromEntries(RIVALS.map(r=>[r.id,{points:r.initial,wins:0,races:0}])),elitePodiums:0,champion:false,debt:0,debtDue:null,market:null,last:null}}
+export function freshLeague(){return {round:0,points:0,rivals:Object.fromEntries(RIVALS.map(r=>[r.id,{points:r.initial,wins:0,races:0}])),elitePodiums:0,champion:false,debt:0,debtDue:null,market:null,marketItems:[],last:null}}
 const integer=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
 function receipt(raw,round){
  if(!raw||raw.round!==round||round===0||!integer(raw.points,0,11)||!integer(raw.rankAfter,1,20)||!Array.isArray(raw.other)||raw.other.length!==2)return null;
@@ -25,7 +31,8 @@ export function validateLeague(raw){
  const s=freshLeague();if(!raw||typeof raw!=='object')return s;
  for(const key of ['round','points','elitePodiums','debt'])if(integer(raw[key],0,1000000))s[key]=raw[key];
  s.champion=raw.champion===true;s.debtDue=integer(raw.debtDue,0,1000000)?raw.debtDue:null;
- if(MARKET.some(x=>x.id===raw.market))s.market=raw.market;
+ const rawItems=Array.isArray(raw.marketItems)?raw.marketItems:[raw.market];s.marketItems=[];
+ for(const id of rawItems){if(canReserve(s.marketItems,id))s.marketItems.push(id)}s.market=s.marketItems[0]??null;
  for(const r of RIVALS){const item=raw.rivals?.[r.id];if(item&&integer(item.points,0,1000000)&&integer(item.wins,0,1000000)&&integer(item.races,item.wins,1000000))s.rivals[r.id]={points:item.points,wins:item.wins,races:item.races}}
  s.last=receipt(raw.last,s.round);
  return s;
@@ -44,8 +51,9 @@ export function boards(state){
   const sponsor=[
    {id:'rival',name:'Duel privé',desc:'Terminer devant '+drivers[0].name+'.',rival:drivers[0].id,reward:Math.round(tier.purse*.25)},
    {id:'clean',name:'Contrat propre',desc:'Finir dans le top 2 avec au plus 18 points de dégâts supplémentaires.',reward:Math.round(tier.purse*.30)},
-   {id:'tokens',name:'Balises du sponsor',desc:'Collecter les 3 balises dorées et monter sur le podium.',reward:Math.round(tier.purse*.40)}
-  ][(l.round+i)%3];
+   {id:'tokens',name:'Balises du sponsor',desc:'Collecter les 3 balises dorées et monter sur le podium.',reward:Math.round(tier.purse*.40)},
+   {id:'knockout',name:'Règlement de compte',desc:'Mettre un rival hors course puis terminer sur le podium (combat activé).',reward:Math.round(tier.purse*.35)}
+  ][(l.round+i)%4];
   return {tier,track,drivers,enabled,sponsor,qualification:i===1?'Rang 15 ou voiture niveau 3':i===2?'Rang 9 ou voiture niveau 5':'Ouvert à tous'};
  });
 }
@@ -54,7 +62,12 @@ export function finalBoard(state){
  const rival={id:'boss',name:'NOCTURNE',car:CARS.at(-1).id,skill:1.02};
  return {tier:{id:'final',name:'FINALE NOIRE',label:'Duel de clôture',purse:12000,points:[0,0],laps:4,fee:0},track:TRACKS[5],drivers:[rival],enabled:true,sponsor:null,qualification:'Rang 1'};
 }
-export function marketBuy(state,id){const item=MARKET.find(x=>x.id===id);if(!item||state.league.market||state.cash<item.cost)return false;state.cash-=item.cost;state.league.market=id;return true}
+export function canReserve(items,id){return MARKET.some(x=>x.id===id)&&items.length<4&&!items.includes(id)&&!(id==='cell'&&items.includes('rocket')||id==='rocket'&&items.includes('cell'))}
+export function marketSelection(state){return state.league.marketItems??(state.league.market?[state.league.market]:[])}
+export function marketBuy(state,id){const item=MARKET.find(x=>x.id===id),items=marketSelection(state);if(!item||!canReserve(items,id)||state.cash<item.cost)return false;state.cash-=item.cost;state.league.marketItems=[...items,id];state.league.market=state.league.marketItems[0];return true}
+export function marketReturn(state,id){const item=MARKET.find(x=>x.id===id),items=marketSelection(state);if(!item||!items.includes(id))return false;state.cash+=item.cost;state.league.marketItems=items.filter(x=>x!==id);state.league.market=state.league.marketItems[0]??null;return true}
+export function consumeMarket(state){state.league.marketItems=[];state.league.market=null}
+
 export function sponsorAdvance(state){if(state.league.debt||state.cash>=900)return false;state.cash+=750;state.league.debt=1000;state.league.debtDue=state.league.round+4;return true}
 function award(l,id,rank,points){const r=l.rivals[id];if(!r)return;r.points+=points;r.races++;if(rank===1)r.wins++}
 export function settleLeague(state,race,setup){
@@ -79,14 +92,15 @@ export function settleLeague(state,race,setup){
  let bonus=0;const sponsor=setup.sponsor?b.sponsor:null;
  if(finished&&sponsor){
   const rival=race.results.find(x=>x.leagueId===sponsor.rival);
-  if(sponsor.id==='rival'&&rival&&rank<rival.rank||sponsor.id==='clean'&&rank<=2&&race.player.damage-(setup.startDamage??0)<=18||sponsor.id==='tokens'&&rank<=3&&race.contractCollected>=3)bonus=sponsor.reward;
+  if(sponsor.id==='rival'&&rival&&rank<rival.rank||sponsor.id==='clean'&&rank<=2&&race.player.damage-(setup.startDamage??0)<=18||sponsor.id==='tokens'&&rank<=3&&race.contractCollected>=3||sponsor.id==='knockout'&&rank<=3&&(race.player.combat?.knockouts??0)>0)bonus=sponsor.reward;
  }
  l.round++;state.races++;if(finished&&rank===1)state.wins++;
- let amount=prize+bonus,paid=0;
+ const pickupBonus=finished?(race.player.combat?.cash??0):0;
+ let amount=prize+bonus+pickupBonus,paid=0;
  state.cash+=amount;
  if(l.debt&&l.debtDue!==null&&l.round>=l.debtDue){paid=Math.min(l.debt,Math.max(0,state.cash-300));state.cash-=paid;l.debt-=paid;if(!l.debt)l.debtDue=null}
  state.garage[state.selected].damage=Math.round(race.player.damage);
  if(finished){state.completed[race.track.id]=Math.min(state.completed[race.track.id]??6,rank);state.best[race.track.id]=Math.min(state.best[race.track.id]??Infinity,race.player.finish)}
- const result={rank,finished,amount,prize,points,sponsor:bonus,sponsorAccepted:!!sponsor,debtPaid:paid,damage:Math.round(race.player.damage),time:race.player.finish,rankAfter:playerRank(l),other,champion:false};
+ const result={rank,finished,amount,prize,points,pickupBonus,sponsor:bonus,sponsorAccepted:!!sponsor,debtPaid:paid,damage:Math.round(race.player.damage),time:race.player.finish,rankAfter:playerRank(l),other,champion:false};
  l.last={round:l.round,points,rankAfter:result.rankAfter,other};return result;
 }
