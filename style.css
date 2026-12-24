@@ -22,3 +22,12 @@
 @media(max-width:620px){.league-boards{grid-template-columns:1fr}.league-options{flex-wrap:wrap}.market-items{grid-template-columns:1fr}.league-row{grid-template-columns:minmax(0,1fr) 40px 36px 50px;font-size:12px;padding:6px}.league-who{gap:4px}.league-who .rival-portrait{width:28px;height:28px}.career-stats{gap:5px}.career-stats article{padding:8px}.career-stats strong{font-size:23px}.garage-left .cars{grid-template-columns:repeat(2,1fr)}.touch-controls .pulse-btn{position:absolute;right:160px;bottom:65px;width:55px;height:50px}.pulse-btn[hidden]{display:none!important}}
 .staging-layout{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}.stage-track canvas{width:100%;height:auto;background:#101a20;border:1px solid #46564f;border-radius:5px}.stage-track #stage-track-info{margin-top:14px;color:var(--amber);font-weight:800}.stage-contract{padding:12px 0;font-size:14px;color:var(--teal);line-height:1.4}.staging-layout #stage-start{width:100%;font-size:24px}.staging-layout .board-driver{padding:9px}.staging-layout .rival-portrait{width:58px;height:58px}.staging-layout .board-driver b{font-size:16px}.staging-layout .board-driver small{font-size:12px}@media(max-width:700px){.staging-layout{grid-template-columns:1fr}.staging-layout .board-drivers{grid-template-columns:1fr 1fr}.staging-layout .rival-portrait{width:40px;height:40px}}
 .result-breakdown{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px;font-size:11px;border-bottom:1px solid #475250;color:var(--muted);text-align:left}.result-breakdown b{color:var(--paper);text-align:right}.result-breakdown:nth-child(4) b{color:var(--amber)}.results{max-height:calc(100dvh - 25px);overflow:auto}.results .row{flex-shrink:0}
+
+/* Portrait arcade: reserve a separate vertical row for the pulse control.
+   The whole status group (including the off-road badge) must end above
+   the pulse button, even when the contract wraps and safe-area grows. */
+@media (orientation:portrait) and (max-width:620px){
+  #game:has(#pulse-btn:not([hidden])) .race-bottom {
+    bottom:max(146px,calc(env(safe-area-inset-bottom) + 130px));
+  }
+}
