@@ -1,0 +1,123 @@
+/* Race instruments. Keep the bars at full width and clip their illuminated
+   segments. The first cells stay red when the driver runs low. */
+#panel #driver-name{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+#panel #boost-meter{background:linear-gradient(#fff5,transparent 40%,#0006),linear-gradient(90deg,#f34428 20%,#67e760 20%)}
+#panel #ammo-meter{background:linear-gradient(#fff5,transparent 40%,#0006),linear-gradient(90deg,#fe4827 20%,#ffbc39 20%)}
+#panel .meter{background:#26252c;outline:1px solid #47424a}
+#panel .meter::after{background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#0c0a11 0 5%)}
+#panel #ammo-line label{align-items:center}
+#ammo-value{margin-left:.5em}
+#mine-lights{
+ --pitch:clamp(7px,1.2vh,11px);
+ width:calc(8 * var(--pitch));height:var(--pitch);margin-left:auto;
+ background:radial-gradient(circle,#474550 38%,transparent 44%) 0 0/var(--pitch) 100%
+}
+#mine-lights::after{
+ content:"";display:block;width:calc(var(--count,0) * var(--pitch));height:100%;
+ background:radial-gradient(circle,#fff7b6 16%,#ff9d28 25%,#ff4e1b 45%,transparent 52%) 0 0/var(--pitch) 100%
+}
+#panel #damage-line{order:1}
+#panel #damage-line.critical label,#panel #damage-line.critical b{color:#ff806d}
+#panel .my-place{padding:2px;align-items:center;gap:2px}
+#panel .my-place>div{padding:3px}
+#panel .my-place>div:first-of-type,#panel #rivals span:first-child{
+ order:1;color:#fff6e7;background:linear-gradient(135deg,#716e69,#29282b 60%,#423c3b);
+ box-shadow:var(--frame);text-align:center;text-shadow:1px 2px #06050b
+}
+#panel #rank{color:#fff9ec}
+#panel .my-place small{color:#d1cbc4}
+#panel #rivals>div{
+ position:relative;border:0;gap:0 4px;padding:0 2px 0 5px;
+ grid-template-columns:minmax(0,1fr) auto 20%;grid-template-rows:auto;
+ background:linear-gradient(#322f38,#101019);min-width:0
+}
+#panel #rivals span:first-child{grid-area:1/3;align-self:stretch;display:grid;place-items:center}
+#panel #rivals span:nth-child(2){
+ font:normal .92em/1.12 var(--pixel);white-space:nowrap;color:#fcf3e4;letter-spacing:0;
+ text-shadow:1px 1px #000;text-decoration:none;grid-area:1/1
+}
+#panel #rivals span:last-child{grid-area:1/2;white-space:nowrap;color:#ddd6cc}
+#panel #rivals>div:not(.out):not(.finished) span:last-child::before{content:"T"}
+#panel #rivals .out{opacity:1}
+#panel #rivals>div::before{
+ content:"";position:absolute;left:4px;right:calc(20% + 5px);bottom:1px;height:3px;
+ background:linear-gradient(90deg,var(--paint) calc(100% - var(--damage,0%)),#858388 0);
+ box-shadow:inset 0 1px #fff3,inset 0 -1px #0004
+}
+/* A small chequered flag or a red cross occupies the lap field. The driver's
+   name, paint/damage stripe and position stay legible in both states. */
+#panel #rivals :is(.finished,.out) span:last-child{font-size:0}
+#panel #rivals :is(.finished,.out) span:last-child::after{
+ content:"";display:block;width:18px;height:12px;transform:skewY(-6deg);
+ background:repeating-conic-gradient(#fff9df 0 25%,#100f17 0 50%) 0 0/6px 6px;
+ box-shadow:-2px 2px #c2b5aa,0 1px #000
+}
+#panel #rivals .out span:last-child::after{
+ width:16px;height:16px;transform:none;box-shadow:none;
+ background:linear-gradient(45deg,transparent 39%,#ff513b 40% 60%,transparent 61%),
+            linear-gradient(-45deg,transparent 39%,#ff513b 40% 60%,transparent 61%)
+}
+@media(orientation:landscape){
+ #panel{gap:clamp(3px,.81vh,10px)}
+ #panel .rail-head{order:1}
+ #panel .personal-times,#panel #ammo-stock,#panel .inventory,#panel #minimap{order:2}
+ #panel .speedo{display:grid;grid-template-columns:56% 44%;height:clamp(29px,8vh,85px);flex-shrink:0}
+ #panel #dial{display:block;grid-area:1/1;width:100%;height:100%;object-fit:contain;min-height:0;align-self:center}
+ #panel .speedo div{grid-area:1/2;flex-direction:column;align-self:center;align-items:center;gap:1px}
+ #panel #damage-line{display:grid;grid-template-columns:47% 1fr;grid-template-rows:1fr 1fr;column-gap:5px;align-items:center}
+ #panel #damage-line label{margin-bottom:0;align-self:end;letter-spacing:0}
+ #panel #car-profile{display:block;grid-area:1/1/3/2;width:100%;max-height:6.6vh;image-rendering:pixelated}
+ #panel #rivals>div{min-height:2.1em}
+ #panel #rivals span:not(:first-child){padding-bottom:3px}
+}
+@media(orientation:landscape) and (min-height:531px){
+ #panel #rivals>div{grid-template-columns:minmax(0,1fr) 25%;grid-template-rows:1fr 1fr;min-height:clamp(32px,6.5vh,68px);column-gap:6px}
+ #panel #rivals>div::before{bottom:calc(50% - 2px);height:clamp(4px,.72vh,8px);right:calc(25% + 6px)}
+ #panel #rivals span:first-child{grid-area:1/2/3/3;font-size:1.68em}
+ #panel #rivals span:nth-child(2){font-size:1em;padding-bottom:.3em}
+ #panel #rivals span:last-child{grid-area:2/1;padding:3px 0 0}
+ #panel #rivals>div:not(.out):not(.finished) span:last-child::before{content:"TOUR "}
+ #panel #rivals :is(.finished,.out) span:last-child{font-size:.85em;display:flex;align-items:center;justify-content:space-between}
+ #panel #rivals :is(.finished,.out) span:last-child::after{
+  position:absolute;right:calc(25% + 10px);bottom:3px;width:24px;height:clamp(11px,2vh,18px)
+ }
+ #panel #rivals .out span:last-child::after{width:clamp(13px,2.5vh,24px);height:clamp(13px,2.5vh,24px)}
+ #game.six #panel #rivals>div{min-height:clamp(32px,5vh,56px)}
+}
+@media(orientation:landscape) and (min-height:681px){
+ #panel #damage-line{display:block}
+ #panel #car-profile{height:7vh;max-height:78px;background:var(--grid);margin:0 auto 3px}
+ #panel #damage-line label{margin-bottom:3px;letter-spacing:.08em}
+ #panel #rivals span:last-child{font-size:.92em}
+}
+@media(orientation:landscape) and (max-height:530px){
+ #panel .gauges-live{gap:3px}
+ #panel #car-profile{max-height:8vh}
+ #panel #rivals>div{min-height:max(22px,5.5vh)}
+ #panel #rivals span:first-child{font-size:1.15em}
+ #panel #rivals span:nth-child(2){font-size:.83em}
+ #game.six #panel #rivals{gap:2px}
+ #game.six #panel #rivals>div{min-height:21px}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #panel .my-place small{display:inline-block;letter-spacing:0;margin-right:2px}
+ #panel .my-place strong{font-size:1.13em}
+ #panel .rail-head{flex-direction:row;justify-content:center;align-items:center}
+}
+@media(orientation:portrait){
+ #panel #ammo-line{position:relative}
+ #mine-lights{position:absolute;right:0;bottom:68%;--pitch:clamp(4px,1.25vw,7px)}
+ #panel #rivals>div{height:20px;padding-bottom:2px;gap:2px;grid-template-columns:minmax(0,1fr) auto 18%}
+ #panel #rivals span:first-child{margin-bottom:-2px}
+ #panel #rivals span:nth-child(2){font-size:.76em}
+ #panel #rivals span:last-child{font-size:.78em}
+ #panel #rivals>div::before{left:2px;right:calc(18% + 3px);bottom:0}
+ #game.six #panel #rivals :is(.out,.finished) span:last-child{display:block}
+}
+@media(orientation:portrait) and (min-width:560px){
+ #panel .gauges-live{grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:repeat(3,1fr);position:relative}
+ #panel .gauges-live>div{grid-column:1}
+ #panel #car-profile{position:absolute;display:block;right:0;top:0;width:31%;height:100%;image-rendering:pixelated}
+ #game.six #panel #rivals span:last-child{display:block}
+ #panel #rivals span:nth-child(2){font-size:.9em}
+}
